@@ -1,0 +1,692 @@
+{
+  "id": "UCksrgsawl-4_zzW_C-X2GwQ",
+  "channel": "I.A. Solutions",
+  "channel_id": "UCksrgsawl-4_zzW_C-X2GwQ",
+  "title": "I.A. Solutions - Playlists",
+  "availability": null,
+  "channel_follower_count": 3010,
+  "description": "Canal dedicado a ofrecer soluciones con inteligencia artificial de todo tipo y a tecnologías de desarrollo de software y agentes de I.A.",
+  "tags": [
+    "ia",
+    "inteligencia artificial",
+    "chatgpt",
+    "claude",
+    "cursor",
+    "desarrollo de software",
+    "tutoriales",
+    "apex desde cero",
+    "ia desde cero",
+    "agentes de ia",
+    "mcp",
+    "antigravity",
+    "openai",
+    "emprendedores",
+    "software profesional",
+    "erp",
+    "nomina",
+    "sistemas pos"
+  ],
+  "thumbnails": [
+    {
+      "url": "https://yt3.googleusercontent.com/PRcOTIHogKjVG332-_3hQWceQvb3u7KkTGItoBUBM00wLnGqJ8DCXwhxj2a8v_Nj4rwUrZ4-xQ=w1060-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+      "height": 175,
+      "width": 1060,
+      "preference": -10,
+      "id": "0",
+      "resolution": "1060x175"
+    },
+    {
+      "url": "https://yt3.googleusercontent.com/PRcOTIHogKjVG332-_3hQWceQvb3u7KkTGItoBUBM00wLnGqJ8DCXwhxj2a8v_Nj4rwUrZ4-xQ=w1138-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+      "height": 188,
+      "width": 1138,
+      "preference": -10,
+      "id": "1",
+      "resolution": "1138x188"
+    },
+    {
+      "url": "https://yt3.googleusercontent.com/PRcOTIHogKjVG332-_3hQWceQvb3u7KkTGItoBUBM00wLnGqJ8DCXwhxj2a8v_Nj4rwUrZ4-xQ=w1707-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+      "height": 283,
+      "width": 1707,
+      "preference": -10,
+      "id": "2",
+      "resolution": "1707x283"
+    },
+    {
+      "url": "https://yt3.googleusercontent.com/PRcOTIHogKjVG332-_3hQWceQvb3u7KkTGItoBUBM00wLnGqJ8DCXwhxj2a8v_Nj4rwUrZ4-xQ=w2120-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+      "height": 351,
+      "width": 2120,
+      "preference": -10,
+      "id": "3",
+      "resolution": "2120x351"
+    },
+    {
+      "url": "https://yt3.googleusercontent.com/PRcOTIHogKjVG332-_3hQWceQvb3u7KkTGItoBUBM00wLnGqJ8DCXwhxj2a8v_Nj4rwUrZ4-xQ=w2276-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+      "height": 377,
+      "width": 2276,
+      "preference": -10,
+      "id": "4",
+      "resolution": "2276x377"
+    },
+    {
+      "url": "https://yt3.googleusercontent.com/PRcOTIHogKjVG332-_3hQWceQvb3u7KkTGItoBUBM00wLnGqJ8DCXwhxj2a8v_Nj4rwUrZ4-xQ=w2560-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+      "height": 424,
+      "width": 2560,
+      "preference": -10,
+      "id": "5",
+      "resolution": "2560x424"
+    },
+    {
+      "url": "https://yt3.googleusercontent.com/PRcOTIHogKjVG332-_3hQWceQvb3u7KkTGItoBUBM00wLnGqJ8DCXwhxj2a8v_Nj4rwUrZ4-xQ=s0",
+      "id": "banner_uncropped",
+      "preference": -5
+    },
+    {
+      "url": "https://yt3.googleusercontent.com/UMREvCO7qnAJfbqKGFm2kZk-wzGkFCJsjrSu-YgawyNseed-I-amvKygBoeTsDEN_3S3DTeEAPg=s900-c-k-c0x00ffffff-no-rj",
+      "height": 900,
+      "width": 900,
+      "id": "7",
+      "resolution": "900x900"
+    },
+    {
+      "url": "https://yt3.googleusercontent.com/UMREvCO7qnAJfbqKGFm2kZk-wzGkFCJsjrSu-YgawyNseed-I-amvKygBoeTsDEN_3S3DTeEAPg=s0",
+      "id": "avatar_uncropped",
+      "preference": 1
+    }
+  ],
+  "uploader_id": "@i_a_solutions",
+  "uploader_url": "https://www.youtube.com/@i_a_solutions",
+  "modified_date": null,
+  "view_count": null,
+  "playlist_count": 34,
+  "uploader": "I.A. Solutions",
+  "channel_url": "https://www.youtube.com/channel/UCksrgsawl-4_zzW_C-X2GwQ",
+  "_type": "playlist",
+  "entries": [
+    {
+      "title": "Emprendimientos con IA",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/vTq6xwN9djk/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCEuNgaLWTlEG5z5PvjZI6T6ohuqA",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj58TUvD6AZr8wpVdzt2xMYCZ",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj58TUvD6AZr8wpVdzt2xMYCZ",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "VibeCoding",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/k6wrrNfPTic/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAYDLv8ObOTm0EGmPxmEdr2935xLQ",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj59vzoPC71h7z1Imc2hNPkDJ",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj59vzoPC71h7z1Imc2hNPkDJ",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Sacale provecho a Antigravity",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/VcE4uPznneE/hqdefault.jpg?sqp=-oaymwExCOADEI4CSFryq4qpAyMIARUAAIhCGAHwAQH4AbYIgAKAD4oCDAgAEAEYEyBSKH8wDw==&rs=AOn4CLD0qFGuGLWsXrzVFCFyh64S3oF1YQ",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj58uS9u-LxdxaXeR0LKec0DO",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj58uS9u-LxdxaXeR0LKec0DO",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Ideas de desarrollo con IA Para emprendedores",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/DhkU03i-aT0/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBptxIB_QhbUZj-JKvNXFdNt1bA2A",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj58XCqt1wmkmis_xADhpQMdT",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj58XCqt1wmkmis_xADhpQMdT",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Los Principales errores que se cometen al programar con IA",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/lDMHKqe0cHc/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAQxPZorZN5PZCtlXB4ngJB70Vk-g",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5_GVfgiNBfFCU3Yvk9dE00I",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5_GVfgiNBfFCU3Yvk9dE00I",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Soluciona tus problemas con IA, crea tus propias aplicaciones",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/UuG5yGnvuCQ/hqdefault.jpg?sqp=-oaymwExCOADEI4CSFryq4qpAyMIARUAAIhCGAHwAQH4AbYIgAKAD4oCDAgAEAEYZSBlKGUwDw==&rs=AOn4CLBAXtNOZop8DD7EtulzS998S-QO7A",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj58rlR4vKduAimYSrDOLjClF",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj58rlR4vKduAimYSrDOLjClF",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Crea Tu Sistema de Compras Profesional desde cero con IA",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/bWVYByRq42o/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBye9octEGXI5czQjfmgv87Qa5B7g",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5-Cm-b4DrnUq9QV7SmCAzGN",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5-Cm-b4DrnUq9QV7SmCAzGN",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Crea tu propio Pos Para tiendas de barrio",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/ARpG5JMCT30/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCP4Ca80h8Yo29ayWU229_lfS6cyA",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5_hCMNtLA2SwQHxCd2bvuxr",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5_hCMNtLA2SwQHxCd2bvuxr",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Crea tu sistema POS RETAIL con IA y ANTIGRAVITY",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/GIa5VUmsagI/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCkpgmVv9FZyMFbhUUIN1cArmfPXQ",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj59feBvffvOhN58gNJcEeU6U",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj59feBvffvOhN58gNJcEeU6U",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Curso practico de programacion con IA",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/r5SbVwS08KY/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCssztY4qUZ5g8dSimCkK34SWn6fA",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5_Jvdsn9YKJn6jNcoOfbn10",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5_Jvdsn9YKJn6jNcoOfbn10",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Haciendo negocios con la IA",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/6WGfTC4LIrE/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCp_fALurJdsmHPwGnbu2s-E0xwig",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5_zJWh9875vm02s6lGXvxgR",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5_zJWh9875vm02s6lGXvxgR",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Curso personalizado de Oracle APEX",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/zFXHmJvBgZE/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDbsc7FQj1Zj-2H0we3Z9GAYc58-g",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5_Il8nTFZxsCK4GO3-kSYn1",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5_Il8nTFZxsCK4GO3-kSYn1",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Oracle Avanzado PL/SQL y APEX",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/CZaOrYDQDE8/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAer8PO6nAcPlW0z7d0lr9P83SMWg",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj58OxLUvgVPbtJtCc5liVLFp",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj58OxLUvgVPbtJtCc5liVLFp",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Agentes de I.A.",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/k6wrrNfPTic/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAYDLv8ObOTm0EGmPxmEdr2935xLQ",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj58AOpQkco0Gb9hea3s_KfA3",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj58AOpQkco0Gb9hea3s_KfA3",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "CI/CD con Oracle Apex",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/EvVBDrpUiyo/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLD_uu_EUGydVNw0_qi2nl0mHFowJQ",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5-PLtycrbC2JI6HN-KCZmwN",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5-PLtycrbC2JI6HN-KCZmwN",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Creación de un sistema de POS Profesional en Oracle APEX",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/L0W7-MeadHA/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLB1xj_4ODrbc2VhZ7kvf1TU88kgWg",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5_kh-_ScvLP-lwBp7MqsgoD",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5_kh-_ScvLP-lwBp7MqsgoD",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Oracle Forms",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/ZzxvsNh-d5s/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAoblALGgwIgqJTbfIp1_bbgysdmQ",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj59jeEF8xs02buWoGjejsF3m",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj59jeEF8xs02buWoGjejsF3m",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "mercadeo con inteligencia de negocios",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/QxwoT6TcF1Y/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLApYIl-q2PDm-_cnfR4RjSy0SC0yw",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj58soWK_qJ4d1YI4YUaXHJdh",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj58soWK_qJ4d1YI4YUaXHJdh",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Bases de datos",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/x3UllJ6FigI/hqdefault.jpg?sqp=-oaymwExCOADEI4CSFryq4qpAyMIARUAAIhCGAHwAQH4AbYIgAKAD4oCDAgAEAEYZSBUKFEwDw==&rs=AOn4CLDG0XsYXBF0cB0Q_W7HnfFdHej1iQ",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5_NQe12gjzJodWaNl5BMLDq",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5_NQe12gjzJodWaNl5BMLDq",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Oracle Apex",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/h1hUebNvEdY/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDHsW9XRbCPWZ4EVJZkOrHTIrKHGA",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj59nsLGNLAwIaDwkr30ZWal6",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj59nsLGNLAwIaDwkr30ZWal6",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Aplicaciones Low Code",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/TKSD0-uzaiU/hqdefault.jpg?sqp=-oaymwExCOADEI4CSFryq4qpAyMIARUAAIhCGAHwAQH4AbYIgAKAD4oCDAgAEAEYZSBlKGUwDw==&rs=AOn4CLDMqjgzTfrcM096YO-Z_gf09WpKog",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5_48SWd8kPwxK-soYVlrBWs",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5_48SWd8kPwxK-soYVlrBWs",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Todo sobre inteligencia de negocios",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/tANhUIScIr4/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBITAZGG_nzw00N-gN2smr2qc4KBA",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj59ZPD5qaX3tHrxX9Y0ZXh-P",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj59ZPD5qaX3tHrxX9Y0ZXh-P",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "todo sobre Power Bi",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/xtpmH2uRbm4/hqdefault.jpg?sqp=-oaymwExCOADEI4CSFryq4qpAyMIARUAAIhCGAHwAQH4AbYIgAKAD4oCDAgAEAEYfyA1KDAwDw==&rs=AOn4CLAB9mfo-uQT2BkScUfgpFOoGZ83yA",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj58OJJFJhKCS2mINrj2f2HTL",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj58OJJFJhKCS2mINrj2f2HTL",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "productividad con i.a.",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/e1lBEQEkC1E/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAkhzCv2KolyxqwXiT7GNFRZfTVFg",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj59a9qxJcRpGNx6MliGg39RN",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj59a9qxJcRpGNx6MliGg39RN",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "empleo con I.a.",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/qZ7uXNjhIR4/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAje_RYwIeWPmLMLvyIpbZ-7YX-0g",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj584ZCHQYlt_ZOZ2yZ5CG-_b",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj584ZCHQYlt_ZOZ2yZ5CG-_b",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "herramientas de productividad",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/Xwa41tVJDLA/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAKRmF-2K7XNFuJ6vjbTsYN3cmEAw",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5-XV53eKbrALrKsHtimyeCH",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5-XV53eKbrALrKsHtimyeCH",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Inteligencia Artificial",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/1oTY7PXp6xg/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDo5MZFS8rXrEaeG9nIVoR7xGyFcA",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj593VaizY_tDGWFNn6DUrsRC",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj593VaizY_tDGWFNn6DUrsRC",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Todo sobre la I.A.",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/KOKK0bJ-p0E/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCW9pgZ2FZ7RSbqvZX4Hf79qybi1Q",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5-RVSxJa_WR8LmGsV1tV7yy",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5-RVSxJa_WR8LmGsV1tV7yy",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "trucos con whatsapp",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/xTUorKS0biw/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAbM8fHqHfpgoVT120ZikvYmWOL2A",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj59gvjwYAvp8lWTk7-Iwl9cJ",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj59gvjwYAvp8lWTk7-Iwl9cJ",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Trabajando con Inteligencia artificial",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/jiwv86ISKXM/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBiOaudgbhsPRxNPLIU4RUw6JpJmw",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5_gSrBKjAsGAxAw9TAMxj1r",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5_gSrBKjAsGAxAw9TAMxj1r",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Trabajando con APIS RestFull",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/pSgqctfaBx0/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDESBrjxJeYQqACh9B0yWaXQrbAOg",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj585ZmDYXX0-I3m-QYWizDes",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj585ZmDYXX0-I3m-QYWizDes",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Programacion en Springboot",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/pSgqctfaBx0/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDESBrjxJeYQqACh9B0yWaXQrbAOg",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj5_kBQWFZ6kCecBA6pwMdnqI",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj5_kBQWFZ6kCecBA6pwMdnqI",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Programación en Java",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/pSgqctfaBx0/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDESBrjxJeYQqACh9B0yWaXQrbAOg",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj58qixDskc0u_c3Wu91PZ9P3",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj58qixDskc0u_c3Wu91PZ9P3",
+      "__x_forwarded_for_ip": null
+    },
+    {
+      "title": "Programación para principiantes",
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/pSgqctfaBx0/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDESBrjxJeYQqACh9B0yWaXQrbAOg",
+          "height": 270,
+          "width": 480
+        }
+      ],
+      "duration": null,
+      "timestamp": null,
+      "ie_key": "YoutubeTab",
+      "id": "PLkwqZiH4Cj59PeyiBKPnc_UddlZvdI5FM",
+      "_type": "url",
+      "url": "https://www.youtube.com/playlist?list=PLkwqZiH4Cj59PeyiBKPnc_UddlZvdI5FM",
+      "__x_forwarded_for_ip": null
+    }
+  ],
+  "extractor_key": "YoutubeTab",
+  "extractor": "youtube:tab",
+  "webpage_url": "https://www.youtube.com/@i_a_solutions/playlists",
+  "original_url": "https://www.youtube.com/@i_a_solutions/playlists",
+  "webpage_url_basename": "playlists",
+  "webpage_url_domain": "youtube.com",
+  "release_year": null,
+  "epoch": 1776129918
+}

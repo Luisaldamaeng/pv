@@ -194,25 +194,8 @@ require_once 'config.php';
             text-align: center;
         }
     </style>
+    <script src="pwa-killer.js?v=<?php echo APP_VERSION; ?>"></script>
     <script>
-        // Asegurar que no haya Service Workers activos (Preventivo para Ngrok/Móviles)
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then(function (registrations) {
-                for (let registration of registrations) {
-                    registration.unregister().then(function(boolean) {
-                        if (boolean) console.log('Service Worker desregistrado.');
-                    });
-                }
-            });
-        }
-        
-        // Función general de limpieza de caché local temporal si existe
-        if ('caches' in window) {
-            caches.keys().then(names => {
-                for (let name of names) caches.delete(name);
-            });
-        }
-
         function limpiarCache() {
             if (confirm('¿Desea limpiar la caché de la aplicación y recargar?')) {
                 localStorage.clear();

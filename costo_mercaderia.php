@@ -208,28 +208,27 @@ require_once 'config.php';
             z-index: 1000;
         }
     </style>
+    <script src="pwa-killer.js?v=<?php echo APP_VERSION; ?>"></script>
     <script>
-        // Asegurar que no haya Service Workers activos (Preventivo para Ngrok/Móviles)
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then(function (registrations) {
-                for (let registration of registrations) {
-                    registration.unregister().then(function(boolean) {
-                        if (boolean) console.log('Service Worker desregistrado.');
+        function limpiarCache() {
+            if (confirm('¿Desea limpiar la caché de la aplicación y recargar?')) {
+                localStorage.clear();
+                sessionStorage.clear();
+                if ('caches' in window) {
+                    caches.keys().then((names) => {
+                        for (let name of names) caches.delete(name);
                     });
                 }
-            });
-        }
-        if ('caches' in window) {
-            caches.keys().then(names => {
-                for (let name of names) caches.delete(name);
-            });
+                alert('Caché limpiada. Recargando...');
+                window.location.reload(true);
+            }
         }
     </script>
 </head>
 
 <body>
-    <div id="software-version">v
-        <?php echo APP_VERSION; ?>
+    <div id="software-version" onclick="limpiarCache()" title="Click para limpiar caché">v
+        <?php echo APP_VERSION; ?> | 🧹 Limpiar
     </div>
 
     <div class="container">

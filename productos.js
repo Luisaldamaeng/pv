@@ -231,6 +231,8 @@ document.addEventListener("DOMContentLoaded", function () {
         if (pointerCell) {
             pointerCell.innerHTML = '➤';
         }
+        selectedRow = row;
+        row.classList.add('table-active');
     }
 
     // --- MANEJO DE EVENTOS DE LA INTERFAZ ---
@@ -298,26 +300,15 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        // Extracción defensiva usando dataset (más confiable que índices de celdas)
-        const nombre = selectedRow.dataset.nombre || '';
-        const precio1 = selectedRow.dataset.precio1 || '';
-        const codbar = selectedRow.dataset.codbar || '';
-        const costo = selectedRow.dataset.costo || '';
-        const anotacion = selectedRow.dataset.anotacion || '';
-        const codnumeri = selectedRow.dataset.codnumeri || '';
-
-        // Genero un código temporal único que será insertado como codigoprod al duplicar
-        const codigoprod_temp = 'TMP_' + Date.now();
+        const id_duplicar = selectedRow.dataset.id;
+        
+        if (!id_duplicar) {
+            mostrarAlerta("Error: no se pudo obtener el ID del producto a duplicar.");
+            return;
+        }
 
         let formaData = new FormData();
-        formaData.append('nombre', nombre);
-        formaData.append('precio1', precio1);
-        formaData.append('codbar', codbar);
-        formaData.append('costo', costo);
-        formaData.append('anotacion', anotacion);
-        formaData.append('CODNUMERI', codnumeri);
-        formaData.append('selecc', 0);
-        formaData.append('codigoprod_temp', codigoprod_temp);
+        formaData.append('id_duplicar', id_duplicar);
 
         // Enviar la duplicación
         fetch('crear_registro.php', {
@@ -330,17 +321,26 @@ document.addEventListener("DOMContentLoaded", function () {
             })
             .then(data => {
                 if (data.status === 'success') {
-                    const onUpdated = () => {
-                        seleccionarFilaPorCodigo(codigoprod_temp);
-                        document.removeEventListener('productos:tableUpdated', onUpdated);
-                    };
-                    document.addEventListener('productos:tableUpdated', onUpdated);
+                    // Si se devuelve el nuevo ID insertado lo intentamos seleccionar
+                    const new_id = data.new_id ? String(data.new_id) : null;
+                    
+                    if (new_id) {
+                        const onUpdated = () => {
+                            seleccionarFilaPorCodigo(new_id);
+                            document.removeEventListener('productos:tableUpdated', onUpdated);
+                        };
+                        document.addEventListener('productos:tableUpdated', onUpdated);
+                    }
 
                     getData();
-                    setTimeout(() => {
-                        seleccionarFilaPorCodigo(codigoprod_temp);
-                        document.removeEventListener('productos:tableUpdated', onUpdated);
-                    }, 700);
+                    
+                    if (new_id) {
+                        setTimeout(() => {
+                            seleccionarFilaPorCodigo(new_id);
+                            // También removeremos por si acaso
+                            document.removeEventListener('productos:tableUpdated', () => {});
+                        }, 700);
+                    }
 
                     mostrarAlerta(data.message || 'Producto duplicado con éxito.');
                 } else {

@@ -36,7 +36,7 @@ $sql = "INSERT INTO costo_caramelo (codigoprod, precio_bolsa, peso_bolsa, cantid
             porcentaje_ganancia = VALUES(porcentaje_ganancia)";
 
 $stmt = $conn->prepare($sql);
-$stmt->bind_param('iddidd', $id, $precio_bolsa, $peso_bolsa, $cantidad_golosinas, $peso_muestra, $porcentaje_ganancia);
+$stmt->bind_param('sddidd', $id, $precio_bolsa, $peso_bolsa, $cantidad_golosinas, $peso_muestra, $porcentaje_ganancia);
 
 if ($stmt->execute()) {
     responderJSON('success', 'Datos de costo caramelo guardados correctamente');

@@ -10,7 +10,7 @@ if (!$id) {
 
 $sql = "SELECT * FROM costo_caramelo WHERE codigoprod = ?";
 $stmt = $conn->prepare($sql);
-$stmt->bind_param('i', $id);
+$stmt->bind_param('s', $id);
 $stmt->execute();
 $result = $stmt->get_result();
 
