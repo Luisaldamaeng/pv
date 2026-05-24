@@ -14,9 +14,10 @@ timeout /t 2 /nobreak > nul
 
 echo [2/3] Abriendo el menu en el navegador...
 :: Abrimos la direccion localhost en el navegador por defecto
-start http://localhost/PV/menu.html
 
-echo [3/3] Iniciando el tunel ngrok...
-:: Volvemos a tu carpeta y ejecutamos ngrok
-cd /D C:\xampp\htdocs\PV
-ngrok http 80
+
+echo [3/3] Iniciando el tunel de ngrok...
+echo Link permanente: https://siphonless-ila-postprandially.ngrok-free.dev/PV/menu.html
+:: Ejecutamos ngrok para obtener el link permanente
+ngrok http --domain=siphonless-ila-postprandially.ngrok-free.dev 80
+start https://siphonless-ila-postprandially.ngrok-free.dev/PV/menu.html

@@ -263,23 +263,7 @@ require_once 'config.php';
             }
         }
     </style>
-    <script>
-        // Asegurar que no haya Service Workers activos (Preventivo para Ngrok/Móviles)
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then(function (registrations) {
-                for (let registration of registrations) {
-                    registration.unregister().then(function(boolean) {
-                        if (boolean) console.log('Service Worker desregistrado.');
-                    });
-                }
-            });
-        }
-        if ('caches' in window) {
-            caches.keys().then(names => {
-                for (let name of names) caches.delete(name);
-            });
-        }
-    </script>
+    <script src="pwa-killer.js?v=<?php echo APP_VERSION; ?>"></script>
 </head>
 
 <body>
@@ -335,7 +319,7 @@ require_once 'config.php';
                 <button id="calcular">Calcular</button>
                 <button id="guardar" disabled>Guardar Datos</button>
                 <hr style="width: 100%; border: 0; border-top: 1px solid #ccc; margin: 5px 0;">
-                <button id="repetir">Repetir Datos</button>
+                <button id="repetir" title="Solo lo escribes una vez, y usas &quot;Repetir Datos&quot; para aplicarlo a otros productos similares que tengan las mismas características.">Repetir Datos</button>
             </div>
 
             <div id="resultados">
@@ -440,7 +424,7 @@ require_once 'config.php';
         }
 
         function cargarDatosProducto(id) {
-            fetch(`obtener_costo_caramelo.php?id=${id}`)
+            fetch(`obtener_costo_caramelo.php?id=${encodeURIComponent(id)}`)
                 .then(r => r.json())
                 .then(res => {
                     if (res.status === 'success' && res.data) {

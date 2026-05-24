@@ -3,6 +3,6 @@ test_gemini.py
 .gemini/
 imagen/
 config.php
-debug_log.txt
-*.logvfp9.iso
+*.log
+vfp9.iso
 cloudflared.exe

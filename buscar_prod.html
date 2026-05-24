@@ -6,6 +6,9 @@
     <meta charset="utf-8" />
     <title>Buscar producto</title>
     <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <meta name="mobile-web-app-capable" content="no">
+    <meta name="apple-mobile-web-app-capable" content="no">
+    <script src="pwa-killer.js"></script>
 
     <style>
         body {
@@ -68,14 +71,6 @@
     </div>
 
     <script>
-        // Asegurar que no haya Service Workers activos (Eliminar PWA)
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then(function (registrations) {
-                for (let registration of registrations) {
-                    registration.unregister();
-                }
-            });
-        }
 
         const qInput = document.getElementById('q');
         const result = document.getElementById('result');
