@@ -76,8 +76,8 @@ if ($action === 'browse') {
     exit;
 }
 
-// Para todas las siguientes acciones, la ruta del archivo ($filename) es obligatoria.
-if (!$filename) {
+// Para todas las siguientes acciones, la ruta del archivo ($filename) es obligatoria, excepto para estas excepciones.
+if (!$filename && $action !== 'get_mysql_tables' && $action !== 'alter_mysql_table' && $action !== 'delete_mysql_record') {
     echo json_encode(['status' => 'error', 'message' => 'Falta el parámetro file requerido para esta acción.']);
     exit;
 }
@@ -155,6 +155,7 @@ if ($action === 'get_structure') {
 } elseif ($action === 'migrate') {
     $structure = isset($_POST['structure']) ? $_POST['structure'] : '';
     $table_name = isset($_POST['table_name']) ? trim($_POST['table_name']) : '';
+    $overwrite = isset($_POST['overwrite']) && $_POST['overwrite'] === 'true' ? '--overwrite' : '';
     
     if (!$structure) {
         echo json_encode(['status' => 'error', 'message' => 'Falta la estructura JSON.']);
@@ -165,13 +166,24 @@ if ($action === 'get_structure') {
     $temp_json_file = tempnam(sys_get_temp_dir(), 'dbf_json_');
     file_put_contents($temp_json_file, $structure);
     
-    $cmd = sprintf('%s %s --migrate %s %s %s 2>&1', 
-        escapeshellarg($python_exe), 
-        escapeshellarg($script_path), 
-        escapeshellarg($filename),
-        escapeshellarg($temp_json_file),
-        escapeshellarg($table_name)
-    );
+    if ($overwrite) {
+        $cmd = sprintf('%s %s --migrate %s %s %s %s 2>&1', 
+            escapeshellarg($python_exe), 
+            escapeshellarg($script_path), 
+            escapeshellarg($filename),
+            escapeshellarg($temp_json_file),
+            escapeshellarg($table_name),
+            escapeshellarg($overwrite)
+        );
+    } else {
+        $cmd = sprintf('%s %s --migrate %s %s %s 2>&1', 
+            escapeshellarg($python_exe), 
+            escapeshellarg($script_path), 
+            escapeshellarg($filename),
+            escapeshellarg($temp_json_file),
+            escapeshellarg($table_name)
+        );
+    }
     
     $output = clean_output_utf8(shell_exec($cmd));
     @unlink($temp_json_file); 
@@ -181,6 +193,102 @@ if ($action === 'get_structure') {
         echo $output; 
     } else {
         echo json_encode(['status' => 'error', 'message' => "Error en migración. Salida del script:\n" . $output]);
+    }
+    exit;
+} elseif ($action === 'alter_mysql_table') {
+    $structure = isset($_POST['structure']) ? $_POST['structure'] : '';
+    $table_name = isset($_POST['table_name']) ? trim($_POST['table_name']) : '';
+    
+    if (!$structure || !$table_name) {
+        echo json_encode(['status' => 'error', 'message' => 'Falta la estructura JSON o el nombre de tabla.']);
+        exit;
+    }
+    
+    $temp_json_file = tempnam(sys_get_temp_dir(), 'mysql_alter_');
+    file_put_contents($temp_json_file, $structure);
+    
+    $cmd = sprintf('%s %s --alter-mysql-table %s %s 2>&1', 
+        escapeshellarg($python_exe), 
+        escapeshellarg($script_path), 
+        escapeshellarg($table_name),
+        escapeshellarg($temp_json_file)
+    );
+    
+    $output = clean_output_utf8(shell_exec($cmd));
+    @unlink($temp_json_file);
+    
+    $json = json_decode($output, true);
+    if ($json) {
+        echo $output;
+    } else {
+        echo json_encode(['status' => 'error', 'message' => "Error al modificar la tabla MySQL. Salida:\n" . $output]);
+    }
+    exit;
+} elseif ($action === 'delete_mysql_record') {
+    $table_name = isset($_POST['table_name']) ? trim($_POST['table_name']) : '';
+    $record_data = isset($_POST['record_data']) ? $_POST['record_data'] : '';
+    
+    if (!$table_name || !$record_data) {
+        echo json_encode(['status' => 'error', 'message' => 'Faltan datos para eliminar.']);
+        exit;
+    }
+    
+    $temp_json_file = tempnam(sys_get_temp_dir(), 'mysql_del_');
+    file_put_contents($temp_json_file, $record_data);
+    
+    $cmd = sprintf('%s %s --delete-mysql-record %s %s 2>&1', 
+        escapeshellarg($python_exe), 
+        escapeshellarg($script_path), 
+        escapeshellarg($table_name),
+        escapeshellarg($temp_json_file)
+    );
+    
+    $output = clean_output_utf8(shell_exec($cmd));
+    @unlink($temp_json_file);
+    
+    $json = json_decode($output, true);
+    if ($json) {
+        echo $output;
+    } else {
+        echo json_encode(['status' => 'error', 'message' => "Error al eliminar registro. Salida:\n" . $output]);
+    }
+    exit;
+} elseif ($action === 'get_mysql_tables') {
+    $cmd = sprintf('%s %s --get-mysql-tables 2>&1', escapeshellarg($python_exe), escapeshellarg($script_path));
+    $output = clean_output_utf8(shell_exec($cmd));
+    $json = json_decode($output, true);
+    if ($json) {
+        echo $output;
+    } else {
+        echo json_encode(['status' => 'error', 'message' => "Error al obtener tablas. Salida:\n" . $output]);
+    }
+    exit;
+} elseif ($action === 'get_mysql_structure') {
+    if (!$filename) {
+        echo json_encode(['status' => 'error', 'message' => 'Falta el nombre de la tabla MySQL.']);
+        exit;
+    }
+    $cmd = sprintf('%s %s --get-mysql-structure %s 2>&1', escapeshellarg($python_exe), escapeshellarg($script_path), escapeshellarg($filename));
+    $output = clean_output_utf8(shell_exec($cmd));
+    $json = json_decode($output, true);
+    if ($json) {
+        echo $output;
+    } else {
+        echo json_encode(['status' => 'error', 'message' => "Error al obtener estructura de tabla. Salida:\n" . $output]);
+    }
+    exit;
+} elseif ($action === 'get_mysql_data') {
+    if (!$filename) {
+        echo json_encode(['status' => 'error', 'message' => 'Falta el nombre de la tabla MySQL.']);
+        exit;
+    }
+    $cmd = sprintf('%s %s --get-mysql-data %s 2>&1', escapeshellarg($python_exe), escapeshellarg($script_path), escapeshellarg($filename));
+    $output = clean_output_utf8(shell_exec($cmd));
+    $json = json_decode($output, true);
+    if ($json) {
+        echo $output;
+    } else {
+        echo json_encode(['status' => 'error', 'message' => "Error al obtener datos de tabla. Salida:\n" . $output]);
     }
     exit;
 } else {

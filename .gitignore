@@ -6,3 +6,8 @@ config.php
 *.log
 vfp9.iso
 cloudflared.exe
+cloudflared_log.txt
+cloudflared.exe
+ debug_215.php 
+ debug_output.txt 
+ vfp9.iso

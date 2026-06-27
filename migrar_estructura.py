@@ -141,7 +141,7 @@ def action_edit_header(filename, temp_json_file):
     except Exception as e:
         print(json.dumps({"status": "error", "message": f"Error al modificar la cabecera del DBF: {str(e)}"}))
 
-def action_migrate(filename, temp_json_file, tablename):
+def action_migrate(filename, temp_json_file, tablename, overwrite=False):
     if not os.path.exists(filename):
         print(json.dumps({"status": "error", "message": f"El archivo '{filename}' no existe."}))
         return
@@ -157,14 +157,24 @@ def action_migrate(filename, temp_json_file, tablename):
             return
             
         columns_sql = []
+        primary_keys = []
         for field in structure:
             mysql_name = field['mysql_name']
             mysql_type = field['mysql_type']
+            is_pk = field.get('is_pk', False)
             columns_sql.append(f"`{mysql_name}` {mysql_type}")
+            if is_pk:
+                primary_keys.append(f"`{mysql_name}`")
+        if primary_keys:
+            columns_sql.append("PRIMARY KEY (" + ", ".join(primary_keys) + ")")
         create_table_query = f"CREATE TABLE IF NOT EXISTS `{tablename}` (\n  " + ",\n  ".join(columns_sql) + "\n);"
         
         connection = mysql.connector.connect(**MYSQL_CONFIG)
         cursor = connection.cursor()
+        
+        if overwrite:
+            cursor.execute(f"DROP TABLE IF EXISTS `{tablename}`")
+            
         cursor.execute(create_table_query)
         connection.commit()
         
@@ -204,6 +214,221 @@ def action_migrate(filename, temp_json_file, tablename):
         print(json.dumps({"status": "error", "message": f"Error de MySQL: {str(err)}"}))
     except Exception as e:
         print(json.dumps({"status": "error", "message": f"Error durante la migración: {str(e)}"}))
+    finally:
+        if connection and connection.is_connected():
+            cursor.close()
+            connection.close()
+
+def action_alter_mysql_table(tablename, temp_json_file):
+    if not os.path.exists(temp_json_file):
+        print(json.dumps({"status": "error", "message": "No se encontró el archivo temporal de estructura."}))
+        return
+    connection = None
+    try:
+        with open(temp_json_file, 'r', encoding='utf-8') as f:
+            structure = json.load(f)
+            
+        if not structure:
+            print(json.dumps({"status": "error", "message": "Estructura vacía."}))
+            return
+            
+        connection = mysql.connector.connect(**MYSQL_CONFIG)
+        cursor = connection.cursor()
+        
+        clean_tablename = "".join(c if c.isalnum() else '_' for c in tablename)
+        
+        cursor.execute(f"SHOW KEYS FROM `{clean_tablename}` WHERE Key_name = 'PRIMARY'")
+        current_pks_rows = cursor.fetchall()
+        has_primary_key = len(current_pks_rows) > 0
+        current_pk_columns = [f"`{row[4]}`" for row in current_pks_rows]
+        
+        alter_statements = []
+        new_primary_keys = []
+        
+        for field in structure:
+            old_name = field['old_name']
+            new_name = field['new_name']
+            f_type = field['type']
+            
+            # Sanitizar tipo en caso de error del frontend
+            if f_type.startswith('('):
+                f_type = f"VARCHAR{f_type}"
+                
+            is_null = "NULL" if field.get('is_null', True) else "NOT NULL"
+            is_pk = field.get('is_pk', False)
+            
+            if not old_name:
+                alter_statements.append(f"ADD COLUMN `{new_name}` {f_type} {is_null}")
+            else:
+                alter_statements.append(f"CHANGE COLUMN `{old_name}` `{new_name}` {f_type} {is_null}")
+            
+            if is_pk:
+                new_primary_keys.append(f"`{new_name}`")
+                
+        alter_parts = alter_statements.copy()
+        
+        if set(current_pk_columns) != set(new_primary_keys):
+            if has_primary_key:
+                alter_parts.append("DROP PRIMARY KEY")
+            if new_primary_keys:
+                alter_parts.append("ADD PRIMARY KEY (" + ", ".join(new_primary_keys) + ")")
+            
+        alter_query = f"ALTER TABLE `{clean_tablename}`\n  " + ",\n  ".join(alter_parts) + ";"
+        
+        cursor.execute(alter_query)
+        connection.commit()
+        
+        print(json.dumps({
+            "status": "success",
+            "message": f"Tabla `{clean_tablename}` modificada con éxito."
+        }))
+    except mysql.connector.Error as err:
+        print(json.dumps({"status": "error", "message": f"Error de MySQL: {str(err)}"}))
+    except Exception as e:
+        print(json.dumps({"status": "error", "message": f"Error al modificar tabla: {str(e)}"}))
+    finally:
+        if connection and connection.is_connected():
+            cursor.close()
+            connection.close()
+
+def action_delete_mysql_record(tablename, temp_json_file):
+    if not os.path.exists(temp_json_file):
+        print(json.dumps({"status": "error", "message": "No se encontró el archivo de datos."}))
+        return
+    connection = None
+    try:
+        with open(temp_json_file, 'r', encoding='utf-8') as f:
+            record_data = json.load(f)
+            
+        connection = mysql.connector.connect(**MYSQL_CONFIG)
+        cursor = connection.cursor()
+        
+        clean_tablename = "".join(c if c.isalnum() else '_' for c in tablename)
+        
+        conditions = []
+        values = []
+        for k, v in record_data.items():
+            if v is None:
+                conditions.append(f"`{k}` IS NULL")
+            else:
+                conditions.append(f"`{k}` = %s")
+                values.append(v)
+                
+        where_clause = " AND ".join(conditions)
+        delete_query = f"DELETE FROM `{clean_tablename}` WHERE {where_clause} LIMIT 1"
+        
+        cursor.execute(delete_query, tuple(values))
+        connection.commit()
+        
+        if cursor.rowcount == 0:
+            print(json.dumps({
+                "status": "error",
+                "message": "No se encontró el registro exacto en la base de datos para eliminarlo."
+            }))
+        else:
+            print(json.dumps({
+                "status": "success",
+                "message": f"Registro eliminado (filas afectadas: {cursor.rowcount})."
+            }))
+    except mysql.connector.Error as err:
+        print(json.dumps({"status": "error", "message": f"Error de MySQL: {str(err)}"}))
+    except Exception as e:
+        print(json.dumps({"status": "error", "message": f"Error al eliminar registro: {str(e)}"}))
+    finally:
+        if connection and connection.is_connected():
+            cursor.close()
+            connection.close()
+
+def action_get_mysql_tables():
+    connection = None
+    try:
+        connection = mysql.connector.connect(**MYSQL_CONFIG)
+        cursor = connection.cursor()
+        cursor.execute("SHOW TABLES")
+        tables = [row[0] for row in cursor.fetchall()]
+        print(json.dumps({
+            "status": "success",
+            "tables": tables
+        }))
+    except mysql.connector.Error as err:
+        print(json.dumps({"status": "error", "message": f"Error de MySQL: {str(err)}"}))
+    except Exception as e:
+        print(json.dumps({"status": "error", "message": f"Error al listar tablas: {str(e)}"}))
+    finally:
+        if connection and connection.is_connected():
+            cursor.close()
+            connection.close()
+
+def action_get_mysql_structure(tablename):
+    connection = None
+    try:
+        connection = mysql.connector.connect(**MYSQL_CONFIG)
+        cursor = connection.cursor()
+        clean_tablename = "".join(c if c.isalnum() else '_' for c in tablename)
+        cursor.execute(f"SHOW COLUMNS FROM `{clean_tablename}`")
+        columns = cursor.fetchall()
+        
+        fields = []
+        for col in columns:
+            fields.append({
+                "field": col[0],
+                "type": col[1].decode('utf-8') if isinstance(col[1], bytes) else col[1],
+                "null": col[2].decode('utf-8') if isinstance(col[2], bytes) else col[2],
+                "key": col[3].decode('utf-8') if isinstance(col[3], bytes) else col[3],
+                "default": col[4].decode('utf-8') if isinstance(col[4], bytes) else (col[4] if col[4] is not None else ""),
+                "extra": col[5].decode('utf-8') if isinstance(col[5], bytes) else col[5]
+            })
+            
+        print(json.dumps({
+            "status": "success",
+            "table_name": clean_tablename,
+            "fields": fields
+        }))
+    except mysql.connector.Error as err:
+        print(json.dumps({"status": "error", "message": f"Error de MySQL: {str(err)}"}))
+    except Exception as e:
+        print(json.dumps({"status": "error", "message": f"Error al obtener estructura de tabla: {str(e)}"}))
+    finally:
+        if connection and connection.is_connected():
+            cursor.close()
+            connection.close()
+
+def action_get_mysql_data(tablename, limit=100):
+    connection = None
+    try:
+        connection = mysql.connector.connect(**MYSQL_CONFIG)
+        cursor = connection.cursor(dictionary=True)
+        clean_tablename = "".join(c if c.isalnum() else '_' for c in tablename)
+        cursor.execute(f"SELECT * FROM `{clean_tablename}` LIMIT {int(limit)}")
+        records = cursor.fetchall()
+        
+        import decimal
+        # Clean data for JSON serialization
+        clean_records = []
+        for row in records:
+            clean_row = {}
+            for k, v in row.items():
+                if isinstance(v, str):
+                    clean_row[k] = v  # No hacemos strip() para no perder exactitud al borrar
+                elif hasattr(v, 'isoformat'):
+                    clean_row[k] = str(v) # Usamos str() que da formato MySQL (YYYY-MM-DD HH:MM:SS)
+                elif isinstance(v, decimal.Decimal):
+                    clean_row[k] = str(v) # Evitamos perder precisión de float
+                elif isinstance(v, bytes):
+                    clean_row[k] = v.decode('utf-8', errors='replace')
+                else:
+                    clean_row[k] = v
+            clean_records.append(clean_row)
+            
+        print(json.dumps({
+            "status": "success",
+            "table_name": clean_tablename,
+            "data": clean_records
+        }))
+    except mysql.connector.Error as err:
+        print(json.dumps({"status": "error", "message": f"Error de MySQL: {str(err)}"}))
+    except Exception as e:
+        print(json.dumps({"status": "error", "message": f"Error al obtener registros: {str(e)}"}))
     finally:
         if connection and connection.is_connected():
             cursor.close()
@@ -255,7 +480,18 @@ def main():
     elif arg == '--edit-header' and len(sys.argv) >= 4:
         action_edit_header(sys.argv[2], sys.argv[3])
     elif arg == '--migrate' and len(sys.argv) >= 5:
-        action_migrate(sys.argv[2], sys.argv[3], sys.argv[4])
+        overwrite = '--overwrite' in sys.argv
+        action_migrate(sys.argv[2], sys.argv[3], sys.argv[4], overwrite)
+    elif arg == '--alter-mysql-table' and len(sys.argv) >= 4:
+        action_alter_mysql_table(sys.argv[2], sys.argv[3])
+    elif arg == '--delete-mysql-record' and len(sys.argv) >= 4:
+        action_delete_mysql_record(sys.argv[2], sys.argv[3])
+    elif arg == '--get-mysql-tables':
+        action_get_mysql_tables()
+    elif arg == '--get-mysql-structure' and len(sys.argv) >= 3:
+        action_get_mysql_structure(sys.argv[2])
+    elif arg == '--get-mysql-data' and len(sys.argv) >= 3:
+        action_get_mysql_data(sys.argv[2])
     else:
         print(json.dumps({"status": "error", "message": f"Argumentos inválidos: {sys.argv}"}))
 
