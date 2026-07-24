@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exportado</title>
+<style>
+  * { box-sizing: border-box; }
+  body { position: relative; min-height: 100vh; margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  form { position: relative; width: 100%; height: 100%; min-height: 100vh; }
+
+  .field-group { position: absolute; width: 270px; height: 26px; display: flex; align-items: center; border-radius: 4px; }
+  .field-label { position: absolute; display: flex; align-items: center; color: #ed0c0c; font-size: 10px; font-weight: 500; z-index: 1; justify-content: flex-start; padding: 0 4px; height: 18px; }
+  .field-select { position: absolute; width: 180px; height: 18px; color: #1f2937; background: #fff; font-size: 10px; z-index: 1; border: 1px solid #d1d5db; padding: 0 8px; border-radius: 4px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+
+  .field-cliente { left: 23px; top: 52px; background: #8cab5f; }
+  .field-cliente .field-label { left: 16px; top: 4px; width: 51px; }
+  .field-cliente .field-select { left: 58px; top: 4px; }
+
+  .field-producto { left: 23px; top: 80px; background: #aed4c8; }
+  .field-producto .field-label { left: 9px; top: 3px; width: 46px; }
+  .field-producto .field-select { left: 62px; top: 3px; width: 184px; }
+
+  .field-tipofact { left: 24px; top: 24px; background: #addbca; }
+  .field-tipofact .field-label { left: 34px; top: 5px; width: 40px; }
+  .field-tipofact .field-select { left: 65px; top: 5px; }
+
+  .title-label { position: absolute; left: 128px; top: 1px; width: 80px; height: 18px; display: flex; align-items: center; color: #0566e6; font-size: 18px; font-weight: 500; z-index: 1; justify-content: flex-start; padding: 0 4px; }
+
+  .table-wrap { position: absolute; left: 4px; top: 123px; width: 325px; height: 200px; display: flex; align-items: center; background: #e8e1b5; border-radius: 4px; }
+  .table-scroll { position: absolute; left: 26px; top: 7px; width: 261px; height: 30px; display: flex; align-items: center; color: #f31212; font-size: 10px; z-index: 1; border: 1px solid #d1d5db; border-radius: 4px; flex-direction: column; justify-content: flex-start; overflow: hidden; }
+  .table-scroll table { width: 100%; border-collapse: collapse; }
+  .table-scroll th { border-bottom: 1px solid #d1d5db; border-right: 1px solid #d1d5db; padding: 8px; text-align: left; font-size: 10px; color: #f31212; background: #f3f4f6; font-weight: 600; }
+  .table-scroll th:last-child { border-right: none; }
+  .table-scroll td { padding: 8px; border-right: 1px solid #d1d5db; height: 24px; }
+  .table-scroll td:last-child { border-right: none; }
+
+  .total-wrap { position: absolute; left: 98px; top: 284px; width: 181px; height: 26px; display: flex; align-items: center; background: #e5e7eb; border-radius: 4px; }
+  .total-label { position: absolute; left: 15px; top: 1px; width: 32px; height: 22px; display: flex; align-items: center; color: #ed0c0c; font-size: 10px; font-weight: 500; z-index: 1; justify-content: flex-start; padding: 0 4px; }
+  .total-value { position: absolute; left: 45px; top: 4px; width: 126px; height: 18px; display: flex; align-items: center; color: #1f2937; background: #fff; font-size: 10px; z-index: 1; border: 1px solid #000; justify-content: flex-start; padding: 0 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<form>
+<div class="field-group field-cliente">
+<label for="ctrl-1" class="field-label" data-name="cliente">cliente</label>
+<select id="ctrl-1" class="field-select" data-name="cliente"><option>Seleccionar</option><option>Opción 1</option><option>Opción 2</option><option>Opción 3</option></select>
+</div>
+<div class="field-group field-producto">
+<label for="ctrl-2" class="field-label" data-name="producto">producto</label>
+<select id="ctrl-2" class="field-select" data-name="producto"><option>Seleccionar</option><option>Opción 1</option><option>Opción 2</option><option>Opción 3</option></select>
+</div>
+<div class="field-group field-tipofact" data-name="tipofact1">
+<label for="ctrl-3" class="field-label" data-name="tipofact">tipo fact</label>
+<select id="ctrl-3" class="field-select" data-name="tipofact"><option value="">Seleccionar</option><option value="FAC">FAC - Factura</option><option value="BOL">BOL - Boleta</option></select>
+</div>
+<label class="title-label">facturacion</label>
+<div class="table-wrap">
+<div class="table-scroll"><table><thead><tr><th>cod</th><th>cant</th><th>cconcepto</th><th>precio</th><th>total</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="total-wrap">
+<label class="total-label">total</label>
+<div class="total-value">Texto</div>
+</div>
+</div>
+</form>
+</body>
+</html>

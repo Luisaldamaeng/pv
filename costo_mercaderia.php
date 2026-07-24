@@ -183,6 +183,11 @@ require_once 'config.php';
             /* Naranja */
         }
 
+        #btn-guardar {
+            background-color: #16a34a;
+            /* Verde */
+        }
+
         #btn-agregar {
             background-color: #16a34a;
             /* Verde */
@@ -209,6 +214,7 @@ require_once 'config.php';
         }
     </style>
     <script src="pwa-killer.js?v=<?php echo APP_VERSION; ?>"></script>
+    <script src="select-on-focus.js?v=<?php echo APP_VERSION; ?>"></script>
     <script>
         function limpiarCache() {
             if (confirm('¿Desea limpiar la caché de la aplicación y recargar?')) {

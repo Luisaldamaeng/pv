@@ -9,51 +9,124 @@
     <meta name="mobile-web-app-capable" content="no">
     <meta name="apple-mobile-web-app-capable" content="no">
     <script src="pwa-killer.js"></script>
+    <script src="select-on-focus.js"></script>
 
     <style>
         body {
-            font-family: Arial, sans-serif;
-            max-width: 780px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            max-width: 900px;
             margin: 30px auto;
-            padding: 0 20px
+            padding: 24px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            border: 4px solid #1565c0;
+            border-radius: 16px;
+            box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.15);
         }
 
-        label,
+        h2 {
+            color: #1a237e;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        label {
+            font-size: 20px;
+            font-weight: 600;
+            color: #16045c;
+        }
+
         input,
         button {
-            font-size: 16px
+            font-size: 20px;
+            padding: 12px 16px;
+            border-radius: 8px;
+        }
+
+        input {
+            width: 320px;
+            margin-top: 8px;
+            border: 2px solid #b0bec5;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #1565c0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.2);
+        }
+
+        button {
+            background: linear-gradient(135deg, #1565c0, #1e88e5);
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 12px 24px;
+            margin-left: 8px;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.4);
         }
 
         #result {
-            margin-top: 18px;
-            border: 1px solid #ddd;
-            padding: 12px;
-            border-radius: 6px
+            margin-top: 20px;
+            border: 1px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
         }
 
         table {
             width: 100%;
-            border-collapse: collapse
+            border-collapse: collapse;
+            font-size: 18px;
         }
 
         th,
         td {
-            padding: 8px;
-            border: 1px solid #eee;
+            padding: 12px 10px;
+            border: 1px solid #e0e0e0;
             text-align: left;
-            font-size: 28px;
+        }
+
+        th {
+            background: #1565c0;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        tr:hover {
+            background: #e3f2fd;
         }
 
         .muted {
-            color: #666;
-            font-size: 14px
+            color: #1565c0;
+            font-size: 32px
+        }
+
+        #img-preview {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
         }
     </style>
 </head>
 
 <body>
     <h2>Buscar producto</h2>
-    <p class="muted">Ingrese el código de producto (<=4 caracteres) o el código de barra (>4) y presione Buscar.</p>
+    <p class="muted">codigo/codigo de barra/nombre</p>
 
     <form id="searchForm">
         <label for="q">Código / Código de barra:</label><br />
@@ -167,7 +240,7 @@
             clearTimeout(searchTimeout);
             const q = qInput.value.trim();
             // Si es puramente numérico, es un código (rápido). Si no, es un nombre (más lento).
-            const delay = /^\d+$/.test(q) ? 300 : 1000;
+            const delay = /^\d+$/.test(q) ? 800 : 2000;
             searchTimeout = setTimeout(doSearch, delay);
         });
 
