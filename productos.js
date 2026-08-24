@@ -113,21 +113,23 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // --- LÓGICA PRINCIPAL DE DATOS (FETCH) ---
-    function getData(isPolling = false) { // Añadir isPolling como parámetro, por defecto false
+    function getData(isPolling = false) {
         let formaData = new FormData();
-        formaData.append('campo', campoBusquedaInput.value);
-        formaData.append('busqueda_codigoprod', busquedaCodigoProdInput.value);
-        formaData.append('busqueda_codbar', busquedaCodigoBarInput.value);
-        formaData.append('registros', numRegistrosSelect.value);
-        formaData.append('pagina', paginaInput.value || 1);
-        formaData.append('orderCol', orderColInput.value);
-        formaData.append('orderType', orderTypeInput.value);
-        formaData.append('filtro_selecc', filtroSeleccActivoInput.value);
+        formaData.append('campo', campoBusquedaInput ? campoBusquedaInput.value : '');
+        formaData.append('busqueda_codigoprod', busquedaCodigoProdInput ? busquedaCodigoProdInput.value : '');
+        formaData.append('busqueda_codbar', busquedaCodigoBarInput ? busquedaCodigoBarInput.value : '');
+        formaData.append('registros', numRegistrosSelect ? numRegistrosSelect.value : 10);
+        formaData.append('pagina', (paginaInput ? paginaInput.value : 1) || 1);
+        formaData.append('orderCol', orderColInput ? orderColInput.value : '');
+        formaData.append('orderType', orderTypeInput ? orderTypeInput.value : '');
+        formaData.append('filtro_selecc', filtroSeleccActivoInput ? filtroSeleccActivoInput.value : '0');
 
         let savedSelectedId = null;
         if (isPolling && selectedRow) {
-            savedSelectedId = selectedRow.dataset.id; // Uso más seguro con dataset.id
+            savedSelectedId = selectedRow.dataset.id;
         }
+
+        var activeEl = document.activeElement;
 
         fetch("load.php", {
             method: "POST",
@@ -177,6 +179,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 if (isPolling && savedSelectedId) {
                     seleccionarFilaPorCodigo(savedSelectedId);
+                }
+
+                if (activeEl && (activeEl === campoBusquedaInput || activeEl === busquedaCodigoProdInput || activeEl === busquedaCodigoBarInput)) {
+                    activeEl.focus();
                 }
             })
             .catch(err => {
@@ -238,30 +244,40 @@ document.addEventListener("DOMContentLoaded", function () {
     // --- MANEJO DE EVENTOS DE LA INTERFAZ ---
 
     // Filtros y búsqueda
-    campoBusquedaInput.addEventListener("keyup", resetPagina);
-    busquedaCodigoProdInput.addEventListener("keyup", resetPagina);
-    busquedaCodigoBarInput.addEventListener("keyup", resetPagina);
-    numRegistrosSelect.addEventListener("change", resetPagina);
+    if (campoBusquedaInput) {
+        campoBusquedaInput.addEventListener("keyup", resetPagina);
+        campoBusquedaInput.addEventListener("focus", stopPolling);
+        campoBusquedaInput.addEventListener("blur", function () {
+            startPolling();
+        });
+    }
+    if (busquedaCodigoProdInput) busquedaCodigoProdInput.addEventListener("keyup", resetPagina);
+    if (busquedaCodigoBarInput) busquedaCodigoBarInput.addEventListener("keyup", resetPagina);
+    if (numRegistrosSelect) numRegistrosSelect.addEventListener("change", resetPagina);
 
-    filtroSeleccHeader.addEventListener("click", function () {
-        const icono = document.getElementById("filtro-selecc-icono");
-        if (filtroSeleccActivoInput.value === "1") {
-            filtroSeleccActivoInput.value = "0";
-            icono.innerHTML = "";
-        } else {
-            filtroSeleccActivoInput.value = "1";
-            icono.innerHTML = " &#128279;";
-        }
-        resetPagina();
-    });
+    if (filtroSeleccHeader) {
+        filtroSeleccHeader.addEventListener("click", function () {
+            const icono = document.getElementById("filtro-selecc-icono");
+            if (filtroSeleccActivoInput && filtroSeleccActivoInput.value === "1") {
+                filtroSeleccActivoInput.value = "0";
+                if (icono) icono.innerHTML = "";
+            } else {
+                if (filtroSeleccActivoInput) filtroSeleccActivoInput.value = "1";
+                if (icono) icono.innerHTML = " &#128279;";
+            }
+            resetPagina();
+        });
+    }
 
     // Botones de acción
-    btnLimpiar.addEventListener("click", function () {
-        busquedaCodigoProdInput.value = "";
-        busquedaCodigoBarInput.value = "";
-        campoBusquedaInput.value = "";
-        resetPagina();
-    });
+    if (btnLimpiar) {
+        btnLimpiar.addEventListener("click", function () {
+            if (busquedaCodigoProdInput) busquedaCodigoProdInput.value = "";
+            if (busquedaCodigoBarInput) busquedaCodigoBarInput.value = "";
+            if (campoBusquedaInput) campoBusquedaInput.value = "";
+            resetPagina();
+        });
+    }
 
     // Función auxiliar para seleccionar la fila por código de producto (Accesible globalmente)
     function seleccionarFilaPorCodigo(codigo) {
@@ -386,25 +402,42 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     btnEtiquetas.addEventListener("click", function () {
-        const filas = document.querySelectorAll("#content tr");
-        const printArea = document.getElementById("print-area");
+        var filas = document.querySelectorAll("#content tr");
+        var ids = {};
 
-        let labelsHtml = '<div class="label-print-container">';
-        filas.forEach(fila => {
+        var labelsHtml = '<html><head><meta charset="utf-8"><title>Etiquetas</title>';
+        labelsHtml += '<style>';
+        labelsHtml += 'body { margin: 0; padding: 10px; }';
+        labelsHtml += '.label-print-container { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; width: 100%; }';
+        labelsHtml += '.label-item { border: 1px solid #000; padding: 10px; text-align: center; font-family: Arial, sans-serif; page-break-inside: avoid; }';
+        labelsHtml += '.label-code { text-align: left; font-size: 22pt; }';
+        labelsHtml += '.label-name { font-weight: bold; font-size: 16pt; text-transform: uppercase; margin: 10px 0; min-height: 50px; }';
+        labelsHtml += '.label-price { font-weight: bold; font-size: 22pt; text-align: right; }';
+        labelsHtml += '@media print { body { margin: 0; padding: 10px; } }';
+        labelsHtml += '</style></head><body>';
+        labelsHtml += '<div class="label-print-container">';
+
+        filas.forEach(function(fila) {
             if (fila.cells.length > 4 && !fila.querySelector('td[colspan]')) {
-                labelsHtml += `
-                    <div class="label-item">
-                        <div class="label-code">${fila.cells[1].textContent}</div>
-                        <div class="label-name">${fila.cells[2].textContent}</div>
-                        <div class="label-price">${fila.cells[3].textContent}</div>
-                    </div>
-                `;
+                var id = fila.dataset.id;
+                if (id && ids[id]) return;
+                if (id) ids[id] = true;
+                labelsHtml +=
+                    '<div class="label-item">' +
+                        '<div class="label-code">' + fila.cells[2].textContent + '</div>' +
+                        '<div class="label-name">' + fila.cells[3].textContent + '</div>' +
+                        '<div class="label-price">' + fila.cells[4].textContent + '</div>' +
+                    '</div>';
             }
         });
-        labelsHtml += '</div>';
 
-        printArea.innerHTML = labelsHtml;
-        window.print();
+        labelsHtml += '</div></body></html>';
+
+        var win = window.open('', '_blank');
+        win.document.write(labelsHtml);
+        win.document.close();
+        win.focus();
+        win.print();
     });
 
     // --- MANEJO DE EVENTOS DE LA TABLA ---

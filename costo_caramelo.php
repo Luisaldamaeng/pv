@@ -68,23 +68,18 @@ require_once 'config.php';
 
         .search-container {
             display: flex;
-            gap: 20px;
+            flex-direction: column;
+            gap: 15px;
             width: 100%;
             margin-bottom: 25px;
+            align-items: stretch;
         }
 
         .search-section {
             display: flex;
             flex-direction: column;
             position: relative;
-        }
-
-        .search-section.small {
-            flex: 0 0 160px;
-        }
-
-        .search-section:not(.small) {
-            flex: 1;
+            width: 100%;
         }
 
         .search-section label {
@@ -361,23 +356,38 @@ require_once 'config.php';
 
         const inputs = [precioBolsaInput, pesoBolsaInput, cantidadGolosinasInput, pesoMuestraInput, porcentajeGananciaInput];
 
-        // Búsqueda por Código (Enter)
+        // Búsqueda por Código (en vivo y con Enter)
+        let debounceCodigo = null;
+
+        function buscarPorCodigo(code) {
+            fetch(`buscar_por_codigo_caramelo.php?code=${encodeURIComponent(code)}`)
+                .then(r => r.json())
+                .then(res => {
+                    if (res.status === 'success') {
+                        seleccionarProducto(res.data);
+                    } else if (res.status === 'not_found') {
+                        busquedaInput.value = '';
+                        codigoprodInput.value = '';
+                    }
+                })
+                .catch(err => console.error("Error en búsqueda por código:", err));
+        }
+
+        busquedaCodigo.addEventListener("input", function () {
+            const code = this.value.trim();
+            if (!code) return;
+
+            clearTimeout(debounceCodigo);
+            debounceCodigo = setTimeout(() => buscarPorCodigo(code), 300);
+        });
+
         busquedaCodigo.addEventListener("keypress", function (e) {
             if (e.key === "Enter") {
                 const code = this.value.trim();
                 if (!code) return;
 
-                fetch(`buscar_por_codigo_caramelo.php?code=${encodeURIComponent(code)}`)
-                    .then(r => r.json())
-                    .then(res => {
-                        if (res.status === 'success') {
-                            seleccionarProducto(res.data);
-                        } else {
-                            alert(res.message || "Producto no encontrado");
-                            this.select();
-                        }
-                    })
-                    .catch(err => alert("Error en búsqueda: " + err));
+                clearTimeout(debounceCodigo);
+                buscarPorCodigo(code);
             }
         });
 

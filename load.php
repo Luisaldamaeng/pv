@@ -56,13 +56,23 @@ try {
     }
 
     if (!empty($campo)) {
-        // Dividir la frase de búsqueda en palabras individuales
-        $palabras = explode(' ', $campo);
-        // Crear una condición LIKE para cada palabra
-        foreach ($palabras as $palabra) {
-            $whereConditions[] = "nombre LIKE ?";
-            $params[] = "%" . $palabra . "%";
-            $types .= 's';
+        $campoTrim = trim($campo);
+        if (is_numeric($campoTrim)) {
+            // Búsqueda numérica EXACTA por código de producto o código de barras
+            $whereConditions[] = "(codigoprod = ? OR codbar = ?)";
+            $params[] = $campoTrim;
+            $params[] = $campoTrim;
+            $types .= 'ss';
+        } else {
+            // Búsqueda incremental por nombre del producto
+            $palabras = explode(' ', $campo);
+            foreach ($palabras as $palabra) {
+                if (trim($palabra) !== '') {
+                    $whereConditions[] = "nombre LIKE ?";
+                    $params[] = "%" . trim($palabra) . "%";
+                    $types .= 's';
+                }
+            }
         }
     }
 

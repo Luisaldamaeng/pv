@@ -2,66 +2,1082 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Exportado</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facturacion</title>
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<script src="select-on-focus.js"></script>
+<script src="number_to_words.js"></script>
 <style>
-  * { box-sizing: border-box; }
-  body { position: relative; min-height: 100vh; margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-  form { position: relative; width: 100%; height: 100%; min-height: 100vh; }
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: #f4f5f7;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 8px;
+}
+.form-container {
+    width: 350px;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
 
-  .field-group { position: absolute; width: 270px; height: 26px; display: flex; align-items: center; border-radius: 4px; }
-  .field-label { position: absolute; display: flex; align-items: center; color: #ed0c0c; font-size: 10px; font-weight: 500; z-index: 1; justify-content: flex-start; padding: 0 4px; height: 18px; }
-  .field-select { position: absolute; width: 180px; height: 18px; color: #1f2937; background: #fff; font-size: 10px; z-index: 1; border: 1px solid #d1d5db; padding: 0 8px; border-radius: 4px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+/* Header */
+.header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+    height: 28px;
+}
+.field-fecha {
+    border: 1.5px solid #4b5563;
+    border-radius: 4px;
+    padding: 1px 4px;
+    background: #fff;
+    width: 115px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+}
+.field-fecha input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 600;
+    color: #111827;
+    outline: none;
+}
+.title-label {
+    color: #0566e6;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    text-align: right;
+    flex: 1;
+}
 
-  .field-cliente { left: 23px; top: 52px; background: #8cab5f; }
-  .field-cliente .field-label { left: 16px; top: 4px; width: 51px; }
-  .field-cliente .field-select { left: 58px; top: 4px; }
+/* Field Groups */
+.field-group {
+    position: relative;
+    border-radius: 4px;
+    padding: 3px 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    min-height: 30px;
+}
+.field-label {
+    color: #ed0c0c;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    min-width: 52px;
+}
+.field-select, .field-input {
+    height: 24px;
+    color: #1f2937;
+    background: #ffffff;
+    font-size: 11px;
+    border: 1.5px solid #1f2937;
+    padding: 0 6px;
+    border-radius: 4px;
+    outline: none;
+}
+.field-select:focus, .field-input:focus {
+    border-color: #0566e6;
+}
 
-  .field-producto { left: 23px; top: 80px; background: #aed4c8; }
-  .field-producto .field-label { left: 9px; top: 3px; width: 46px; }
-  .field-producto .field-select { left: 62px; top: 3px; width: 184px; }
+/* Tipo Factura */
+.field-tipofact {
+    background: #addbca;
+}
+.field-tipofact .field-select {
+    flex: 1;
+}
 
-  .field-tipofact { left: 24px; top: 24px; background: #addbca; }
-  .field-tipofact .field-label { left: 34px; top: 5px; width: 40px; }
-  .field-tipofact .field-select { left: 65px; top: 5px; }
+/* Cliente */
+.field-cliente {
+    background: #8cab5f;
+    justify-content: space-between;
+}
+.field-cliente .field-select {
+    width: 160px;
+    flex: 1;
+}
+.check-credito {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 4px;
+}
+.check-credito input {
+    width: 15px;
+    height: 15px;
+    accent-color: #1f2937;
+    cursor: pointer;
+}
+.check-credito label {
+    font-size: 10px;
+    color: #1f2937;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
 
-  .title-label { position: absolute; left: 128px; top: 1px; width: 80px; height: 18px; display: flex; align-items: center; color: #0566e6; font-size: 18px; font-weight: 500; z-index: 1; justify-content: flex-start; padding: 0 4px; }
+/* Caja de Carga de Producto y Cantidad */
+.product-box {
+    background: #e8e1b5;
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.product-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+}
+.product-row .field-input {
+    flex: 1;
+}
+.autocomplete-list {
+    position: absolute;
+    top: 28px;
+    left: 58px;
+    right: 0;
+    background: #fff;
+    border: 1.5px solid #9ca3af;
+    border-radius: 4px;
+    max-height: 150px;
+    overflow-y: auto;
+    z-index: 100;
+    display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.autocomplete-item {
+    padding: 5px 8px;
+    cursor: pointer;
+    font-size: 11px;
+    border-bottom: 1px solid #f3f4f6;
+    color: #1f2937;
+}
+.autocomplete-item:hover, .autocomplete-item.active {
+    background: #dbeafe;
+}
+.autocomplete-item small {
+    color: #4b5563;
+    display: block;
+    margin-top: 1px;
+}
 
-  .table-wrap { position: absolute; left: 4px; top: 123px; width: 325px; height: 200px; display: flex; align-items: center; background: #e8e1b5; border-radius: 4px; }
-  .table-scroll { position: absolute; left: 26px; top: 7px; width: 261px; height: 30px; display: flex; align-items: center; color: #f31212; font-size: 10px; z-index: 1; border: 1px solid #d1d5db; border-radius: 4px; flex-direction: column; justify-content: flex-start; overflow: hidden; }
-  .table-scroll table { width: 100%; border-collapse: collapse; }
-  .table-scroll th { border-bottom: 1px solid #d1d5db; border-right: 1px solid #d1d5db; padding: 8px; text-align: left; font-size: 10px; color: #f31212; background: #f3f4f6; font-weight: 600; }
-  .table-scroll th:last-child { border-right: none; }
-  .table-scroll td { padding: 8px; border-right: 1px solid #d1d5db; height: 24px; }
-  .table-scroll td:last-child { border-right: none; }
+/* Cantidad row */
+.cant-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+}
+.cant-row .field-input {
+    width: 80px;
+    text-align: center;
+    font-weight: 700;
+}
+.btn-add-item {
+    background: #1a7a3a;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: auto;
+    height: 24px;
+}
+.btn-add-item:hover {
+    background: #15632e;
+}
 
-  .total-wrap { position: absolute; left: 98px; top: 284px; width: 181px; height: 26px; display: flex; align-items: center; background: #e5e7eb; border-radius: 4px; }
-  .total-label { position: absolute; left: 15px; top: 1px; width: 32px; height: 22px; display: flex; align-items: center; color: #ed0c0c; font-size: 10px; font-weight: 500; z-index: 1; justify-content: flex-start; padding: 0 4px; }
-  .total-value { position: absolute; left: 45px; top: 4px; width: 126px; height: 18px; display: flex; align-items: center; color: #1f2937; background: #fff; font-size: 10px; z-index: 1; border: 1px solid #000; justify-content: flex-start; padding: 0 4px; border-radius: 4px; }
+/* Tabla */
+.table-wrap {
+    width: 100%;
+    background: #fdfdfc;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.table-scroll {
+    max-height: 180px;
+    overflow-y: auto;
+}
+.table-scroll table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+.table-scroll th {
+    background: #f3f4f6;
+    color: #e11d48;
+    font-weight: 700;
+    padding: 6px 4px;
+    text-align: center;
+    border-bottom: 1.5px solid #d1d5db;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.table-scroll td {
+    padding: 5px 4px;
+    text-align: center;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    font-size: 11px;
+}
+.table-scroll tr:hover {
+    background: #fef9c3;
+}
+.btn-del {
+    background: #dc2626;
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+}
+.btn-del:hover {
+    background: #b91c1c;
+}
+.editable-cell {
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.editable-cell:hover {
+    background: #e0f2fe;
+}
+@media (pointer: coarse) {
+    .editable-cell {
+        padding: 8px 4px;
+        min-height: 36px;
+    }
+}
+
+/* Total */
+.total-wrap {
+    background: #e5e7eb;
+    border-radius: 6px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+.total-label {
+    color: #ed0c0c;
+    font-size: 13px;
+    font-weight: 700;
+}
+.total-value {
+    width: 150px;
+    height: 26px;
+    background: #ffffff;
+    border: 1.5px solid #000000;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+}
+
+/* Botones */
+.btn-wrap {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+}
+.btn-enviar, .btn-print {
+    flex: 1;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #ffffff;
+    transition: background-color 0.15s ease;
+}
+.btn-enviar {
+    background: #1a7a3a;
+}
+.btn-enviar:hover {
+    background: #15632e;
+}
+.btn-print {
+    background: #1a7a3a;
+}
+.btn-print:hover {
+    background: #15632e;
+}
+
+/* Consola de Errores */
+.console-toggle {
+    position: fixed;
+    bottom: 8px;
+    right: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #1f2937;
+    color: #fff;
+    border: 2px solid #dc2626;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.console-toggle .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.console-panel {
+    position: fixed;
+    bottom: 50px;
+    right: 8px;
+    width: 420px;
+    max-height: 300px;
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    display: none;
+    z-index: 9998;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    font-family: 'Courier New', monospace;
+}
+.console-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: #1f2937;
+    border-bottom: 1px solid #374151;
+}
+.console-header span {
+    color: #f87171;
+    font-size: 11px;
+    font-weight: 700;
+}
+.console-header button {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    font-size: 14px;
+}
+.console-body {
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 6px;
+}
+.console-entry {
+    padding: 4px 6px;
+    border-bottom: 1px solid #1f2937;
+    font-size: 10px;
+    line-height: 1.4;
+}
+.console-entry.error { color: #f87171; }
+.console-entry.warn { color: #fbbf24; }
+.console-entry.info { color: #60a5fa; }
+.console-entry .time { color: #6b7280; margin-right: 6px; }
+.console-entry .source { color: #a78bfa; }
+.console-entry .msg { color: #e5e7eb; }
+.console-entry .detail { color: #6b7280; font-size: 9px; margin-top: 2px; word-break: break-all; }
+.console-clear {
+    background: none;
+    border: 1px solid #374151;
+    color: #9ca3af;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 10px;
+}
+.console-clear:hover { background: #374151; color: #fff; }
 </style>
 </head>
 <body>
-<form>
-<div class="field-group field-cliente">
-<label for="ctrl-1" class="field-label" data-name="cliente">cliente</label>
-<select id="ctrl-1" class="field-select" data-name="cliente"><option>Seleccionar</option><option>Opción 1</option><option>Opción 2</option><option>Opción 3</option></select>
+
+<div class="form-container">
+
+    <!-- Encabezado: Fecha y Titulo -->
+    <div class="header-row">
+        <div class="field-fecha">
+            <!-- Origen: Fecha actual (CURDATE) -> Guarda en: head_fact.FECHA -->
+            <input type="date" id="fecha">
+        </div>
+        <div class="title-label">facturacion</div>
+    </div>
+
+    <!-- Fila Tipo Factura -->
+    <!-- Origen de datos: Tabla tipo_doc (codigo, descrip, serie, numeracio) -> Guarda en: head_fact.TIPO -->
+    <div class="field-group field-tipofact">
+        <label class="field-label" for="tipo_fact">tipo fact</label>
+        <select id="tipo_fact" class="field-select">
+            <option value="">Seleccionar</option>
+        </select>
+    </div>
+
+    <!-- Fila Cliente y A Credito -->
+    <!-- Origen de datos: Tabla clientes (codigo, NOMBRE, APELLIDO, NOM_EMPRE) -> Guarda en: head_fact.CLIENTE -->
+    <div class="field-group field-cliente">
+        <label class="field-label" for="cliente">cliente</label>
+        <select id="cliente" class="field-select">
+            <option value="">Seleccionar</option>
+        </select>
+        <div class="check-credito">
+            <!-- Origen/Destino: Condiciona registro en tabla libreta si esta marcado -->
+            <input type="checkbox" id="a_credito">
+            <label for="a_credito">a credito</label>
+        </div>
+    </div>
+
+    <!-- Bloque Carga de Productos: Producto y Cantidad -->
+    <div class="product-box">
+        <!-- Fila Producto -->
+        <!-- Origen de datos: Tabla producto (CODIGOPROD, NOMBRE, PRECIO1, EXISTENCIA, CODBAR) -> Guarda en: detalle.producto, detalle.nombre -->
+        <div class="product-row">
+            <label class="field-label" for="producto_search">producto</label>
+            <input type="text" id="producto_search" class="field-input" placeholder="Buscar por codigo o nombre..." autocomplete="off">
+            <div id="producto_list" class="autocomplete-list"></div>
+            <input type="hidden" id="producto_id">
+            <input type="hidden" id="producto_nombre">
+            <input type="hidden" id="producto_precio">
+            <input type="hidden" id="producto_existencia">
+        </div>
+
+        <!-- Fila Cantidad -->
+        <!-- Origen: Entrada numerica del usuario -> Guarda en: detalle.cantidad -->
+        <div class="cant-row">
+            <label class="field-label" for="cantidad">cantidad</label>
+            <input type="number" id="cantidad" class="field-input" min="1" value="1">
+            <button type="button" class="btn-add-item" id="btn_add_item">+ Agregar</button>
+        </div>
+    </div>
+
+    <!-- Grilla de Detalle de Factura -->
+    <!-- Origen de datos en grilla: Items agregados desde tabla producto -> Guarda en: tabla detalle -->
+    <div class="table-wrap">
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>codprod</th>
+                        <th>cant</th>
+                        <th>nombre</th>
+                        <th>precio</th>
+                        <th>total</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="detalle_body">
+                    <!-- Filas dinamicas de productos agregados -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Total General -->
+    <!-- Origen de datos: Suma calculada de items -> Guarda en: head_fact.TOTAL -->
+    <div class="total-wrap">
+        <label class="total-label">total</label>
+        <div class="total-value" id="total_display">0</div>
+    </div>
+
+    <!-- Botones de Accion -->
+    <div class="btn-wrap">
+        <button type="button" class="btn-enviar" id="btn_enviar">enviar</button>
+        <button type="button" class="btn-print" id="btn_print">print</button>
+    </div>
+
 </div>
-<div class="field-group field-producto">
-<label for="ctrl-2" class="field-label" data-name="producto">producto</label>
-<select id="ctrl-2" class="field-select" data-name="producto"><option>Seleccionar</option><option>Opción 1</option><option>Opción 2</option><option>Opción 3</option></select>
+
+<!-- Consola de Errores -->
+<button class="console-toggle" id="console_toggle" title="Consola de errores">
+    <span style="font-family:monospace;font-weight:bold">!</span>
+    <div class="badge" id="console_badge">0</div>
+</button>
+<div class="console-panel" id="console_panel">
+    <div class="console-header">
+        <span>ERROR LOG</span>
+        <div>
+            <button class="console-clear" id="console_clear">Limpiar</button>
+        </div>
+    </div>
+    <div class="console-body" id="console_body"></div>
 </div>
-<div class="field-group field-tipofact" data-name="tipofact1">
-<label for="ctrl-3" class="field-label" data-name="tipofact">tipo fact</label>
-<select id="ctrl-3" class="field-select" data-name="tipofact"><option value="">Seleccionar</option><option value="FAC">FAC - Factura</option><option value="BOL">BOL - Boleta</option></select>
-</div>
-<label class="title-label">facturacion</label>
-<div class="table-wrap">
-<div class="table-scroll"><table><thead><tr><th>cod</th><th>cant</th><th>cconcepto</th><th>precio</th><th>total</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
-<div class="total-wrap">
-<label class="total-label">total</label>
-<div class="total-value">Texto</div>
-</div>
-</div>
-</form>
+
+<script>
+(function() {
+    // === CONSOLA DE ERRORES ===
+    const consoleBody = document.getElementById('console_body');
+    const consolePanel = document.getElementById('console_panel');
+    const consoleToggle = document.getElementById('console_toggle');
+    const consoleBadge = document.getElementById('console_badge');
+    const consoleClear = document.getElementById('console_clear');
+    let errorCount = 0;
+
+    function logConsole(type, source, msg, detail) {
+        errorCount++;
+        consoleBadge.textContent = errorCount;
+        consoleBadge.style.display = 'flex';
+        const now = new Date();
+        const ts = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0') + ':' + String(now.getSeconds()).padStart(2,'0');
+        const entry = document.createElement('div');
+        entry.className = 'console-entry ' + type;
+        entry.innerHTML = '<span class="time">[' + ts + ']</span>' +
+                          '<span class="source">[' + source + ']</span> ' +
+                          '<span class="msg">' + msg + '</span>' +
+                          (detail ? '<div class="detail">' + detail + '</div>' : '');
+        consoleBody.appendChild(entry);
+        consoleBody.scrollTop = consoleBody.scrollHeight;
+    }
+
+    consoleToggle.addEventListener('click', function() {
+        const visible = consolePanel.style.display === 'block';
+        consolePanel.style.display = visible ? 'none' : 'block';
+    });
+    consoleClear.addEventListener('click', function() {
+        consoleBody.innerHTML = '';
+        errorCount = 0;
+        consoleBadge.style.display = 'none';
+    });
+
+    // Capturar errores JS globales
+    window.onerror = function(msg, url, line, col, error) {
+        logConsole('error', 'JS', msg, 'Archivo: ' + url + ' | Linea: ' + line + ':' + col + (error ? ' | Stack: ' + error.stack : ''));
+        return false;
+    };
+    window.addEventListener('unhandledrejection', function(e) {
+        logConsole('error', 'PROMISE', 'Promise rechazada sin manejar', e.reason ? e.reason.toString() : '');
+    });
+
+    // Override console.error/warn
+    const origError = console.error;
+    const origWarn = console.warn;
+    console.error = function() {
+        origError.apply(console, arguments);
+        logConsole('error', 'CONSOLE', Array.from(arguments).join(' '), '');
+    };
+    console.warn = function() {
+        origWarn.apply(console, arguments);
+        logConsole('warn', 'CONSOLE', Array.from(arguments).join(' '), '');
+    };
+
+    logConsole('info', 'SYSTEM', 'Consola de errores inicializada', 'Todos los errores se mostraran aqui');
+
+    // === CODIGO ORIGINAL ===
+    const fecha = document.getElementById('fecha');
+    const tipoFact = document.getElementById('tipo_fact');
+    const cliente = document.getElementById('cliente');
+    const aCredito = document.getElementById('a_credito');
+    const prodSearch = document.getElementById('producto_search');
+    const prodList = document.getElementById('producto_list');
+    const prodId = document.getElementById('producto_id');
+    const prodNombre = document.getElementById('producto_nombre');
+    const prodPrecio = document.getElementById('producto_precio');
+    const prodExist = document.getElementById('producto_existencia');
+    const cantidad = document.getElementById('cantidad');
+    const btnAddItem = document.getElementById('btn_add_item');
+    const detalleBody = document.getElementById('detalle_body');
+    const totalDisplay = document.getElementById('total_display');
+    const btnEnviar = document.getElementById('btn_enviar');
+    const btnPrint = document.getElementById('btn_print');
+
+    let items = [];
+    let searchTimeout = null;
+    let lastMovifact = null;
+    let clientesMap = {};
+
+    // Formato numerico espanol: 1.000,50
+    function formatNumber(num) {
+        return Number(num).toLocaleString('es-PY');
+    }
+
+    // Inicializar fecha actual (CURDATE)
+    const today = new Date();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    fecha.value = today.getFullYear() + '-' + mm + '-' + dd;
+
+    // Cargar opciones de tipo de factura desde tabla tipo_doc
+    fetch('obtener_tipo_doc.php')
+        .then(r => r.json())
+        .then(data => {
+            tipoFact.innerHTML = '';
+            if (data.todos && data.todos.length > 0) {
+                data.todos.forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.codigo;
+                    opt.textContent = t.descrip;
+                    if (data.predeterminado && t.codigo === data.predeterminado.codigo) {
+                        opt.selected = true;
+                    }
+                    tipoFact.appendChild(opt);
+                });
+            } else if (data.predeterminado) {
+                const opt = document.createElement('option');
+                opt.value = data.predeterminado.codigo;
+                opt.textContent = data.predeterminado.descrip;
+                opt.selected = true;
+                tipoFact.appendChild(opt);
+            }
+        })
+        .catch(err => { logConsole('error', 'API tipo_doc', 'Error al cargar tipos de documento', err.message); });
+
+    // Cargar opciones de cliente desde tabla clientes
+    fetch('buscar_cliente_factura.php?q=')
+        .then(r => r.json())
+        .then(data => {
+            cliente.innerHTML = '<option value="">Seleccionar</option>';
+            clientesMap = {};
+            (data || []).forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.codigo;
+                opt.textContent = c.nombre;
+                cliente.appendChild(opt);
+                clientesMap[c.codigo] = { nombre: c.nombre, telefono: c.telefono || '' };
+            });
+        })
+        .catch(err => { logConsole('error', 'API clientes', 'Error al cargar clientes', err.message); });
+
+    // Buscador autocompletado de productos desde tabla producto
+    prodSearch.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const q = this.value.trim();
+        if (q.length < 1) {
+            prodList.style.display = 'none';
+            return;
+        }
+        searchTimeout = setTimeout(function() {
+            fetch('buscar_producto_factura.php?q=' + encodeURIComponent(q))
+                .then(r => r.json())
+                .then(data => {
+                    prodList.innerHTML = '';
+                    if (!data || data.length === 0) {
+                        prodList.style.display = 'none';
+                        return;
+                    }
+                    data.forEach(p => {
+                        const div = document.createElement('div');
+                        div.className = 'autocomplete-item';
+                        div.innerHTML = '<b>' + p.id + '</b> - ' + p.NOMBRE + '<small>Precio: $' + formatNumber(p.PRECIO1) + ' | Stock: ' + p.EXISTENCIA + '</small>';
+                        div.addEventListener('click', function() {
+                            seleccionarProducto(p);
+                        });
+                        prodList.appendChild(div);
+                    });
+                    prodList.style.display = 'block';
+                })
+                .catch(err => { logConsole('error', 'API producto', 'Error al buscar producto', 'Query: ' + q + ' | ' + err.message); });
+        }, 300);
+    });
+
+    function seleccionarProducto(p) {
+        prodSearch.value = p.NOMBRE;
+        prodId.value = p.id;
+        prodNombre.value = p.NOMBRE;
+        prodPrecio.value = p.PRECIO1;
+        prodExist.value = p.EXISTENCIA;
+        prodList.style.display = 'none';
+        cantidad.focus();
+        cantidad.select();
+    }
+
+    // Navegacion con teclado en autocompletado
+    prodSearch.addEventListener('keydown', function(e) {
+        const listItems = prodList.querySelectorAll('.autocomplete-item');
+        if (listItems.length === 0 || prodList.style.display === 'none') return;
+        
+        let idx = -1;
+        listItems.forEach((it, i) => {
+            if (it.classList.contains('active')) idx = i;
+        });
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            listItems.forEach(it => it.classList.remove('active'));
+            idx = idx < listItems.length - 1 ? idx + 1 : 0;
+            listItems[idx].classList.add('active');
+            listItems[idx].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            listItems.forEach(it => it.classList.remove('active'));
+            idx = idx > 0 ? idx - 1 : listItems.length - 1;
+            listItems[idx].classList.add('active');
+            listItems[idx].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (idx >= 0) {
+                listItems[idx].click();
+            } else if (listItems.length > 0) {
+                listItems[0].click();
+            }
+        }
+    });
+
+    // Cerrar autocompletado al hacer clic afuera
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.product-row')) {
+            prodList.style.display = 'none';
+        }
+    });
+
+    // Agregar con boton o tecla Enter en cantidad
+    btnAddItem.addEventListener('click', agregarItem);
+    cantidad.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            agregarItem();
+        }
+    });
+
+    function agregarItem() {
+        const pid = prodId.value;
+        const pname = prodNombre.value;
+        const pprice = prodPrecio.value;
+        const cant = parseFloat(cantidad.value);
+
+        if (!pid) {
+            logConsole('warn', 'VALIDACION', 'Producto no seleccionado', ' usuario intento agregar sin producto');
+            alert('Seleccione un producto valido');
+            prodSearch.focus();
+            return;
+        }
+        if (!cant || cant <= 0) {
+            logConsole('warn', 'VALIDACION', 'Cantidad invalida: ' + cantidad.value, 'Producto: ' + pname);
+            alert('La cantidad debe ser mayor a cero');
+            cantidad.focus();
+            return;
+        }
+
+        const total = cant * Number(pprice);
+        items.push({
+            codprod: pid,
+            cant: cant,
+            nombre: pname,
+            precio: Number(pprice),
+            total: total
+        });
+
+        renderTable();
+
+        // Limpiar campos de producto
+        prodSearch.value = '';
+        prodId.value = '';
+        prodNombre.value = '';
+        prodPrecio.value = '';
+        prodExist.value = '';
+        cantidad.value = 1;
+        prodSearch.focus();
+    }
+
+    let editandoCelda = false;
+
+    function renderTable() {
+        if (editandoCelda) return;
+        detalleBody.innerHTML = '';
+        let totalGeneral = 0;
+
+        items.forEach(function(it, idx) {
+            totalGeneral += it.total;
+            const cant = it.cant % 1 === 0 ? Math.floor(it.cant) : it.cant;
+            const tr = document.createElement('tr');
+            tr.dataset.idx = idx;
+            tr.innerHTML = '<td class="editable-cell" data-field="codprod" data-idx="' + idx + '">' + it.codprod + '</td>' +
+                           '<td class="editable-cell" data-field="cant" data-idx="' + idx + '">' + cant + '</td>' +
+                           '<td class="editable-cell" data-field="nombre" data-idx="' + idx + '" style="text-align:left;padding-left:6px;">' + it.nombre + '</td>' +
+                           '<td class="editable-cell" data-field="precio" data-idx="' + idx + '">' + formatNumber(it.precio) + '</td>' +
+                           '<td>' + formatNumber(it.total) + '</td>' +
+                           '<td><button type="button" class="btn-del" data-idx="' + idx + '" title="Eliminar">X</button></td>';
+            detalleBody.appendChild(tr);
+        });
+
+        totalDisplay.textContent = formatNumber(totalGeneral);
+
+        detalleBody.querySelectorAll('.btn-del').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                items.splice(parseInt(this.dataset.idx), 1);
+                renderTable();
+            });
+        });
+
+        detalleBody.querySelectorAll('.editable-cell').forEach(function(td) {
+            td.addEventListener('dblclick', function() { startEditDetalle(this); });
+            td.addEventListener('touchend', function(e) {
+                var now = Date.now();
+                if (td.lastTap && (now - td.lastTap) < 300) {
+                    e.preventDefault();
+                    startEditDetalle(this);
+                }
+                td.lastTap = now;
+            });
+        });
+    }
+
+    function startEditDetalle(td) {
+        if (editandoCelda) return;
+        editandoCelda = true;
+        const idx = parseInt(td.dataset.idx);
+        const field = td.dataset.field;
+        const item = items[idx];
+        const oldVal = td.textContent.trim();
+
+        const input = document.createElement('input');
+        input.type = (field === 'codprod' || field === 'cant' || field === 'precio') ? 'number' : 'text';
+        if (field === 'cant') { input.min = '1'; }
+        if (field === 'precio') { input.min = '0'; }
+        if (field === 'codprod') { input.min = '0'; }
+        input.value = (field === 'precio') ? oldVal.replace(/\./g, '').replace(/,/g, '.') : oldVal;
+        input.style.width = '100%';
+        input.style.border = '2px solid #0566e6';
+        input.style.borderRadius = '3px';
+        input.style.padding = '2px 4px';
+        input.style.fontSize = '11px';
+        input.style.fontFamily = 'inherit';
+        input.style.outline = 'none';
+
+        td.textContent = '';
+        td.appendChild(input);
+        input.focus();
+        input.select();
+
+        var saved = false;
+        function doSave() {
+            if (saved) return;
+            saved = true;
+            var newVal = input.value.trim();
+
+            if (field === 'codprod') {
+                if (newVal && newVal !== oldVal) {
+                    fetch('buscar_producto_factura.php?q=' + encodeURIComponent(newVal))
+                        .then(function(r) { return r.json(); })
+                        .then(function(data) {
+                            if (data && data.length > 0) {
+                                var p = data[0];
+                                item.codprod = p.id;
+                                item.nombre = p.NOMBRE;
+                                item.precio = Number(p.PRECIO1);
+                                item.total = item.cant * item.precio;
+                            } else {
+                                item.codprod = newVal;
+                            }
+                            editandoCelda = false;
+                            renderTable();
+                        })
+                        .catch(function() {
+                            item.codprod = newVal;
+                            editandoCelda = false;
+                            renderTable();
+                        });
+                    return;
+                } else {
+                    item.codprod = newVal;
+                }
+            } else if (field === 'cant') {
+                var c = parseFloat(newVal) || 1;
+                item.cant = c;
+                item.total = c * item.precio;
+                td.textContent = c % 1 === 0 ? Math.floor(c) : c;
+            } else if (field === 'nombre') {
+                item.nombre = newVal;
+                td.textContent = newVal;
+            } else if (field === 'precio') {
+                var p = parseFloat(newVal.replace(/\./g, '').replace(/,/g, '.')) || 0;
+                item.precio = p;
+                item.total = item.cant * p;
+                td.textContent = formatNumber(p);
+            }
+
+            editandoCelda = false;
+            var tr = td.parentElement;
+            var totalCell = tr.querySelectorAll('td')[4];
+            if (totalCell) totalCell.textContent = formatNumber(item.total);
+            var totalGen = 0;
+            items.forEach(function(it) { totalGen += it.total; });
+            totalDisplay.textContent = formatNumber(totalGen);
+        }
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); doSave(); }
+            if (e.key === 'Escape') { saved = true; editandoCelda = false; td.textContent = oldVal; }
+        });
+
+        input.addEventListener('blur', function() { setTimeout(doSave, 150); });
+    }
+
+    // Procesar Factura (Guardar y opcionalmente Imprimir o enviar por WhatsApp)
+    function procesarFactura(imprimir, enviarWhatsapp) {
+        if (items.length === 0) {
+            if (imprimir && lastMovifact) {
+                window.open('imprimir_factura.php?movifact=' + lastMovifact, '_blank');
+                return;
+            }
+            logConsole('warn', 'VALIDACION', 'Factura vacia', 'No hay productos en la lista');
+            alert('Agregue al menos un producto a la factura');
+            return;
+        }
+
+        const tipo = tipoFact.value;
+        const cli = cliente.value;
+
+        if (!tipo) {
+            logConsole('warn', 'VALIDACION', 'Tipo de factura no seleccionado', 'Seleccione tipo de factura');
+            alert('Seleccione tipo de factura');
+            tipoFact.focus();
+            return;
+        }
+        if (!cli) {
+            logConsole('warn', 'VALIDACION', 'Cliente no seleccionado', 'Seleccione un cliente');
+            alert('Seleccione un cliente');
+            cliente.focus();
+            return;
+        }
+
+        const data = {
+            tipo: tipo,
+            cliente: cli,
+            a_credito: aCredito.checked ? 1 : 0,
+            items: items
+        };
+
+        fetch('guardar_factura.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+        .then(r => r.json())
+        .then(resp => {
+            if (resp.success) {
+                const savedMovifact = resp.movifact;
+                lastMovifact = savedMovifact;
+                logConsole('info', 'GUARDAR', 'Factura #' + savedMovifact + ' guardada OK', 'Boleta: ' + resp.boleta + ' | Total: $' + formatNumber(resp.total));
+                const itemsGuardados = items.slice();
+                items = [];
+                renderTable();
+                if (enviarWhatsapp) {
+                    enviarPorWhatsApp(cli, resp, itemsGuardados);
+                } else if (imprimir) {
+                    window.open('imprimir_factura.php?movifact=' + savedMovifact, '_blank');
+                } else {
+                    alert('Factura #' + savedMovifact + ' guardada correctamente (Boleta: ' + resp.boleta + ')');
+                }
+            } else {
+                logConsole('error', 'GUARDAR', 'Error al guardar: ' + resp.message, JSON.stringify(data));
+                alert('Error al guardar: ' + resp.message);
+            }
+        })
+        .catch(function(err) {
+            logConsole('error', 'GUARDAR', 'Error de conexion: ' + err.message, 'URL: guardar_factura.php | Metodo: POST');
+            alert('Error de conexion: ' + err.message);
+        });
+    }
+
+    function enviarPorWhatsApp(codigoCliente, resp, itemsGuardados) {
+        const clienteData = clientesMap[codigoCliente];
+        const tel = clienteData ? clienteData.telefono.replace(/\D/g, '') : '';
+        if (!tel) {
+            logConsole('warn', 'WHATSAPP', 'Cliente sin telefono', 'No se puede enviar por WhatsApp');
+            alert('El cliente no tiene numero de telefono registrado');
+            return;
+        }
+
+        const rucCed = resp.ruc || resp.cedula || '';
+        const montoLetras = typeof numberToWords === 'function' ? numberToWords(resp.total) : '';
+
+        const partesFecha = fecha.value.split('-');
+        const fechaCorta = partesFecha[2] + '/' + partesFecha[1] + '/' + partesFecha[0].substring(2);
+
+        let texto = '*FACTURA*\n\n';
+        texto += 'Fecha: ' + fechaCorta + '\n';
+        texto += 'Cliente: ' + (clienteData ? clienteData.nombre : '') + '\n\n';
+        texto += '`';
+        itemsGuardados.forEach(function(it) {
+            const cant = it.cant % 1 === 0 ? Math.floor(it.cant) : it.cant;
+            const nom = it.nombre.length > 20 ? it.nombre.substring(0, 20) : it.nombre;
+            texto += cant + '  ' + padRight(nom, 22) + padRight(formatNumber(it.precio), 10) + formatNumber(it.total) + '\n';
+        });
+        texto += '`\n';
+        texto += '*TOTAL: ' + formatNumber(resp.total) + '*\n\n';
+        texto += '--------------------------------\n';
+        texto += 'Son: ' + montoLetras + '\n';
+        texto += '--------------------------------\n\n';
+        texto += 'Gracias por su compra\nSistema de Facturacion';
+
+        const url = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(texto);
+
+        const ancho = 600;
+        const alto = 700;
+        const izq = (screen.width / 2) - (ancho / 2);
+        const arr = (screen.height / 2) - (alto / 2);
+        window.open(url, 'whatsapp_enviar', 'width=' + ancho + ',height=' + alto + ',top=' + arr + ',left=' + izq);
+    }
+
+    function padRight(str, len) {
+        while (str.length < len) str += ' ';
+        return str;
+    }
+
+    // Boton Enviar: Guarda la factura y envia por WhatsApp
+    btnEnviar.addEventListener('click', function() {
+        procesarFactura(false, true);
+    });
+
+    // Boton Print: Guarda la factura actual en pantalla e imprime su comprobante
+    btnPrint.addEventListener('click', function() {
+        procesarFactura(true, false);
+    });
+
+})();
+</script>
+
 </body>
 </html>

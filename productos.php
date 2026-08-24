@@ -316,19 +316,7 @@ require_once 'config.php';
 
             <!-- Fila de controles de búsqueda y acciones -->
             <div class="row g-3 justify-content-center pt-3">
-                <div class="col-md-3">
-                    <div class="input-group input-group-sm">
-                        <label for="busqueda_codigoprod" class="input-group-text label-naranja">cod prod</label>
-                        <input type="text" class="form-control" id="busqueda_codigoprod" name="busqueda_codigoprod">
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="input-group input-group-sm">
-                        <label for="busqueda_codbar" class="input-group-text label-naranja">codbar</label>
-                        <input type="text" class="form-control" id="busqueda_codbar" name="busqueda_codbar">
-                    </div>
-                </div>
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <div class="input-group input-group-sm">
                         <label for="campo" class="input-group-text">Buscar:</label>
                         <input type="text" name="campo" id="campo" class="form-control">

@@ -67,27 +67,27 @@ require_once 'config.php';
             position: relative;
         }
 
-        .search-group.small {
-            flex: 0 0 120px;
-        }
-
         .search-group label {
-            color: #0056b3;
+            color: #1565c0;
             font-weight: 700;
             margin-bottom: 5px;
-            font-size: 13px;
+            font-size: 16px;
         }
 
         .search-group input {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #ff0000;
-            /* Borde rojo como en la imagen */
-            border-radius: 4px;
-            font-size: 16px;
-            background-color: #ffff00;
-            /* Amarillo */
+            padding: 12px;
+            border: 2px solid #b0bec5;
+            border-radius: 8px;
+            font-size: 18px;
             box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .search-group input:focus {
+            border-color: #1565c0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.2);
         }
 
         #lista-busqueda {
@@ -241,13 +241,9 @@ require_once 'config.php';
         <h1>Calculador Precios Mercaderias</h1>
 
         <div class="search-row">
-            <div class="search-group small">
-                <label for="search-code">Cód. / Barcode:</label>
-                <input type="text" id="search-code" placeholder="370" autocomplete="off">
-            </div>
             <div class="search-group">
-                <label for="search-name">Nombre del Producto:</label>
-                <input type="text" id="search-name" placeholder="Escriba el nombre..." autocomplete="off">
+                <label for="search-box">codigo / codigo de barra / nombre</label>
+                <input type="text" id="search-box" placeholder="Buscar..." autocomplete="off">
                 <div id="lista-busqueda"></div>
             </div>
         </div>
@@ -290,8 +286,7 @@ require_once 'config.php';
 
     <script>
         // Elementos
-        const searchCode = document.getElementById('search-code');
-        const searchName = document.getElementById('search-name');
+        const searchBox = document.getElementById('search-box');
         const listaBusqueda = document.getElementById('lista-busqueda');
         const codigoprodInput = document.getElementById('codigoprod');
 
@@ -308,53 +303,63 @@ require_once 'config.php';
 
         // --- Búsqueda ---
 
-        searchCode.addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') {
-                const code = this.value.trim();
-                if (!code) return;
+        let searchTimeout;
 
-                fetch(`buscar_por_codigo_mercaderia.php?code=${encodeURIComponent(code)}`)
-                    .then(r => r.json())
-                    .then(res => {
-                        if (res.status === 'success') {
-                            seleccionarProducto(res.data);
-                        } else {
-                            alert(res.message || "Producto no encontrado");
-                            this.select();
-                        }
-                    })
-                    .catch(err => alert("Error en búsqueda: " + err));
-            }
-        });
-
-        searchName.addEventListener('input', function () {
-            const q = this.value;
-            if (q.length < 2) {
+        searchBox.addEventListener('input', function () {
+            clearTimeout(searchTimeout);
+            const q = this.value.trim();
+            if (q.length < 1) {
                 listaBusqueda.style.display = 'none';
                 return;
             }
+            const delay = /^\d+$/.test(q) ? 800 : 2000;
+            searchTimeout = setTimeout(() => {
+                fetch(`buscar_productos_mercaderia.php?q=${encodeURIComponent(q)}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        listaBusqueda.innerHTML = '';
+                        if (data.length > 0) {
+                            data.forEach(p => {
+                                const div = document.createElement('div');
+                                div.className = 'item-busqueda';
+                                div.textContent = p.codbar ? p.nombre + ' (' + p.codbar + ')' : p.nombre;
+                                div.onclick = () => seleccionarProducto(p);
+                                listaBusqueda.appendChild(div);
+                            });
+                            listaBusqueda.style.display = 'block';
+                        } else {
+                            listaBusqueda.style.display = 'none';
+                        }
+                    });
+            }, delay);
+        });
 
-            fetch(`buscar_productos_mercaderia.php?q=${encodeURIComponent(q)}`)
-                .then(r => r.json())
-                .then(data => {
-                    listaBusqueda.innerHTML = '';
-                    if (data.length > 0) {
-                        data.forEach(p => {
-                            const div = document.createElement('div');
-                            div.className = 'item-busqueda';
-                            div.textContent = p.nombre;
-                            div.onclick = () => seleccionarProducto(p);
-                            listaBusqueda.appendChild(div);
-                        });
-                        listaBusqueda.style.display = 'block';
-                    } else {
-                        listaBusqueda.style.display = 'none';
-                    }
-                });
+        searchBox.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const q = this.value.trim();
+                if (!q) return;
+                const first = listaBusqueda.querySelector('.item-busqueda');
+                if (first) {
+                    first.click();
+                } else if (/^\d+$/.test(q)) {
+                    fetch(`buscar_por_codigo_mercaderia.php?code=${encodeURIComponent(q)}`)
+                        .then(r => r.json())
+                        .then(res => {
+                            if (res.status === 'success') {
+                                seleccionarProducto(res.data);
+                            } else {
+                                alert(res.message || "Producto no encontrado");
+                                this.select();
+                            }
+                        })
+                        .catch(err => alert("Error en busqueda: " + err));
+                }
+            }
         });
 
         function seleccionarProducto(p) {
-            searchName.value = p.nombre;
+            searchBox.value = p.nombre;
             codigoprodInput.value = p.id;
             listaBusqueda.style.display = 'none';
             cargarDatosProducto(p.id);
@@ -371,7 +376,6 @@ require_once 'config.php';
                         precioCostoInput.value = formatNumber(res.data.precio_costo, 0);
                         recalcular();
                     } else {
-                        // Mantener porcentaje pero limpiar el resto
                         precioCajaInput.value = '';
                         cantidadInput.value = '';
                         precioCostoInput.value = '';
@@ -445,12 +449,11 @@ require_once 'config.php';
 
         btnLimpiar.addEventListener('click', function () {
             document.getElementById('calc-form').reset();
-            searchCode.value = '';
-            searchName.value = '';
+            searchBox.value = '';
             codigoprodInput.value = '';
             precioVentaInput.value = '';
-            porcentajeInput.value = '25'; // Reset al default de la imagen
-            searchCode.focus();
+            porcentajeInput.value = '25';
+            searchBox.focus();
         });
 
         btnGuardar.addEventListener('click', function () {
@@ -484,7 +487,7 @@ require_once 'config.php';
 
         // Cerrar lista al hacer click fuera
         document.addEventListener('click', function (e) {
-            if (e.target !== searchName) listaBusqueda.style.display = 'none';
+            if (e.target !== searchBox) listaBusqueda.style.display = 'none';
         });
     </script>
 </body>
