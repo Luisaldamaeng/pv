@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reportes de Caja</title>
+<link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#00216e;
+  --primary-container:#0033a0;
+  --on-primary:#ffffff;
+  --secondary:#5b5f62;
+  --surface:#f6faff;
+  --surface-container-lowest:#ffffff;
+  --surface-container-low:#ecf5fe;
+  --on-surface:#141d23;
+  --on-surface-variant:#444653;
+  --outline-variant:#c4c5d5;
+  --error:#ba1a1a;
+  --error-container:#ffdad6;
+  --on-error-container:#93000a;
+  --success-container:#e6f6ea;
+  --on-success-container:#004a16;
+  --radius:8px;
+  --radius-full:9999px;
+  --shadow-card:0px 4px 20px rgba(0,0,0,0.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--surface);min-height:100vh;padding:16px;color:var(--on-surface)}
+.container{max-width:1200px;margin:0 auto;background:var(--surface-container-lowest);border-radius:var(--radius);box-shadow:var(--shadow-card);padding:24px}
+h1{font-size:24px;font-weight:600;line-height:32px;color:var(--primary);margin-bottom:16px}
+.toolbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end}
+.toolbar .field{margin-bottom:0;min-width:150px}
+.btn{padding:12px 24px;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:filter .15s}
+.btn:hover{filter:brightness(.9)}
+.btn-primary{background:var(--primary-container);color:var(--on-primary)}
+.btn-secondary{background:#dde0e3;color:#141d23}
+.tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--outline-variant)}
+.tab{padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--on-surface-variant);border-bottom:3px solid transparent;font-family:inherit}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary-container)}
+.field label{display:block;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--on-surface-variant);margin-bottom:6px}
+.field input{width:100%;padding:12px;border:1px solid #dee2e6;border-radius:var(--radius);font-size:14px;font-family:inherit;background:#fff}
+.field input:focus{border-color:var(--primary-container);box-shadow:0 0 0 2px rgba(0,51,160,.25);outline:none}
+.table-wrap{overflow-x:auto;border:1px solid var(--outline-variant);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{padding:10px 8px;text-align:left;background:var(--primary);color:#fff;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+thead th:first-child{border-top-left-radius:var(--radius)}
+thead th:last-child{border-top-right-radius:var(--radius)}
+tbody td{padding:12px 8px;border-bottom:1px solid var(--outline-variant);color:var(--on-surface);white-space:nowrap}
+tbody tr:hover{background:var(--surface-container-low)}
+tfoot td{padding:12px 8px;font-weight:700;background:var(--surface-container-low);border-top:2px solid var(--primary-container)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+th.num{text-align:right}
+.empty{text-align:center;padding:24px;color:var(--secondary);font-size:14px}
+.chip{display:inline-block;padding:4px 12px;border-radius:var(--radius-full);font-size:12px;font-weight:600}
+.chip-abierto{background:#fff3cd;color:#7a5d00}
+.chip-cerrado{background:var(--success-container);color:var(--on-success-container)}
+.dif-neg{color:var(--error);font-weight:600}
+.dif-pos{color:var(--on-success-container);font-weight:600}
+.panel{display:none}
+.panel.active{display:block}
+.count{font-size:12px;color:var(--on-surface-variant);margin-bottom:8px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--error);color:#fff;padding:12px 16px;border-radius:var(--radius);font-size:14px;font-weight:600;z-index:9999;display:none;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Reportes de Caja</h1>
+<div class="toolbar">
+<div class="field">
+<label for="fechaDesde">Desde</label>
+<input type="date" id="fechaDesde">
+</div>
+<div class="field">
+<label for="fechaHasta">Hasta</label>
+<input type="date" id="fechaHasta">
+</div>
+<button class="btn btn-primary" id="btnConsultar">Consultar</button>
+<button class="btn btn-secondary" id="btnAyuda">? Ayuda</button>
+<button class="btn btn-secondary" id="btnVolver">Volver al menu</button>
+</div>
+
+<div class="tabs">
+<button class="tab active" data-panel="panelCajero">Por Cajero</button>
+<button class="tab" data-panel="panelTurno">Por Turno</button>
+</div>
+
+<div class="panel active" id="panelCajero">
+<div class="count" id="countCajero"></div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Cajero</th>
+<th class="num">Facturas</th>
+<th class="num">Total</th>
+<th class="num">Efectivo</th>
+<th class="num">Otros Medios</th>
+</tr>
+</thead>
+<tbody id="tbodyCajero"></tbody>
+<tfoot id="tfootCajero" style="display:none">
+<tr>
+<td>Total General</td>
+<td class="num" id="tgFacturas">0</td>
+<td class="num" id="tgTotal">Gs. 0</td>
+<td class="num" id="tgEfectivo">Gs. 0</td>
+<td class="num" id="tgOtros">Gs. 0</td>
+</tr>
+</tfoot>
+</table>
+<div class="empty" id="emptyCajero" style="display:none">Sin ventas en el rango seleccionado</div>
+</div>
+</div>
+
+<div class="panel" id="panelTurno">
+<div class="count" id="countTurno"></div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Turno</th>
+<th>Cajero</th>
+<th>Apertura</th>
+<th>Cierre</th>
+<th>Estado</th>
+<th class="num">Fondo</th>
+<th class="num">Ventas</th>
+<th class="num">Egresos</th>
+<th class="num">Esperado</th>
+<th class="num">Contado</th>
+<th class="num">Diferencia</th>
+</tr>
+</thead>
+<tbody id="tbodyTurno"></tbody>
+</table>
+<div class="empty" id="emptyTurno" style="display:none">Sin turnos en el rango seleccionado</div>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var fechaDesde=document.getElementById('fechaDesde');
+var fechaHasta=document.getElementById('fechaHasta');
+var toastEl=document.getElementById('toast');
+var panelActivo='panelCajero';
+
+function showToast(msg){
+    toastEl.textContent=msg;
+    toastEl.style.display='block';
+    setTimeout(function(){toastEl.style.display='none';},2500);
+}
+
+function formatoGs(n){
+    return 'Gs. '+Number(n||0).toLocaleString('es-PY',{maximumFractionDigits:0});
+}
+
+function fechaHoy(){
+    var d=new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function paramsRango(){
+    var desde=fechaDesde.value||fechaHoy();
+    var hasta=fechaHasta.value||fechaHoy();
+    return 'fecha_desde='+encodeURIComponent(desde)+'&fecha_hasta='+encodeURIComponent(hasta);
+}
+
+function celda(texto, clase){
+    var td=document.createElement('td');
+    td.textContent=texto;
+    if(clase)td.className=clase;
+    return td;
+}
+
+function cargarPorCajero(){
+    fetch('../backend/caja_reportes.php?accion=por_cajero&'+paramsRango())
+    .then(function(r){return r.json();})
+    .then(function(data){
+        if(!data.success){showToast(data.message||'Error al consultar');return;}
+        var tbody=document.getElementById('tbodyCajero');
+        var tfoot=document.getElementById('tfootCajero');
+        var empty=document.getElementById('emptyCajero');
+        tbody.innerHTML='';
+        document.getElementById('countCajero').textContent=
+            data.data.length+' fila(s) - '+data.rango.desde+' a '+data.rango.hasta;
+        empty.style.display=data.data.length?'none':'block';
+        tfoot.style.display=data.data.length?'table-row-group':'none';
+        data.data.forEach(function(f){
+            var tr=document.createElement('tr');
+            tr.appendChild(celda(f.nombre));
+            tr.appendChild(celda(String(f.facturas),'num'));
+            tr.appendChild(celda(formatoGs(f.total),'num'));
+            tr.appendChild(celda(formatoGs(f.efectivo),'num'));
+            tr.appendChild(celda(formatoGs(f.otros),'num'));
+            tbody.appendChild(tr);
+        });
+        document.getElementById('tgFacturas').textContent=data.totales.facturas;
+        document.getElementById('tgTotal').textContent=formatoGs(data.totales.total);
+        document.getElementById('tgEfectivo').textContent=formatoGs(data.totales.efectivo);
+        document.getElementById('tgOtros').textContent=formatoGs(data.totales.otros);
+    })
+    .catch(function(){showToast('Error de conexion');});
+}
+
+function cargarPorTurno(){
+    fetch('../backend/caja_reportes.php?accion=por_turno&'+paramsRango())
+    .then(function(r){return r.json();})
+    .then(function(data){
+        if(!data.success){showToast(data.message||'Error al consultar');return;}
+        var tbody=document.getElementById('tbodyTurno');
+        var empty=document.getElementById('emptyTurno');
+        tbody.innerHTML='';
+        document.getElementById('countTurno').textContent=
+            data.data.length+' turno(s) - '+data.rango.desde+' a '+data.rango.hasta;
+        empty.style.display=data.data.length?'none':'block';
+        data.data.forEach(function(t){
+            var tr=document.createElement('tr');
+            tr.appendChild(celda('#'+t.id));
+            tr.appendChild(celda(t.nombre));
+            tr.appendChild(celda(t.fecha_apertura||'-'));
+            tr.appendChild(celda(t.fecha_cierre||'-'));
+            var tdEstado=document.createElement('td');
+            var chip=document.createElement('span');
+            chip.className='chip '+(t.estado==='ABIERTA'?'chip-abierto':'chip-cerrado');
+            chip.textContent=t.estado==='ABIERTA'?'Abierto':'Cerrado';
+            tdEstado.appendChild(chip);
+            tr.appendChild(tdEstado);
+            tr.appendChild(celda(formatoGs(t.fondo_inicial),'num'));
+            tr.appendChild(celda(formatoGs(t.ventas),'num'));
+            tr.appendChild(celda(formatoGs(t.egresos),'num'));
+            tr.appendChild(celda(t.esperado_cierre===null?'-':formatoGs(t.esperado_cierre),'num'));
+            tr.appendChild(celda(t.contado_cierre===null?'-':formatoGs(t.contado_cierre),'num'));
+            var dif=t.diferencia;
+            var tdDif=celda(dif===null?'-':formatoGs(dif),'num');
+            if(dif!==null&&dif<0)tdDif.className='num dif-neg';
+            if(dif!==null&&dif>0)tdDif.className='num dif-pos';
+            tr.appendChild(tdDif);
+            tbody.appendChild(tr);
+        });
+    })
+    .catch(function(){showToast('Error de conexion');});
+}
+
+function consultar(){
+    if(panelActivo==='panelCajero'){cargarPorCajero();}
+    else{cargarPorTurno();}
+}
+
+document.getElementById('btnConsultar').addEventListener('click',consultar);
+document.getElementById('btnAyuda').addEventListener('click',function(){window.open('helpcajeros.html','ventana_ayuda_cajeros');});
+document.getElementById('btnVolver').addEventListener('click',function(){window.location.href='menu.html';});
+fechaHasta.addEventListener('change',consultar);
+fechaDesde.addEventListener('change',consultar);
+
+var tabs=document.querySelectorAll('.tab');
+for(var i=0;i<tabs.length;i++){
+    tabs[i].addEventListener('click',function(){
+        var panels=document.querySelectorAll('.panel');
+        for(var j=0;j<panels.length;j++){panels[j].classList.remove('active');}
+        var tabAct=document.querySelectorAll('.tab');
+        for(var k=0;k<tabAct.length;k++){tabAct[k].classList.remove('active');}
+        this.classList.add('active');
+        panelActivo=this.getAttribute('data-panel');
+        document.getElementById(panelActivo).classList.add('active');
+        consultar();
+    });
+}
+
+fechaDesde.value=fechaHoy();
+fechaHasta.value=fechaHoy();
+cargarPorCajero();
+</script>
+</body>
+</html>

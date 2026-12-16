@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+<title>Ticket POS-58 - ESC/POS Directo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#1a1a2e;color:#fff;padding:20px;min-height:100vh}
+.container{max-width:600px;margin:0 auto}
+h1{text-align:center;margin-bottom:20px;color:#e94560}
+.panel{background:#16213e;border-radius:10px;padding:20px;margin-bottom:20px}
+.panel h2{color:#e94560;margin-bottom:15px;font-size:16px}
+.btn{padding:12px 24px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold;transition:all .2s}
+.btn-primary{background:#e94560;color:#fff}
+.btn-primary:hover{background:#c73e54}
+.btn-secondary{background:#0f3460;color:#fff}
+.btn-secondary:hover{background:#1a4a7a}
+.btn-success{background:#27ae60;color:#fff}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
+.btn-group{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+.status{padding:10px;border-radius:5px;margin-top:10px;font-size:13px}
+.status-info{background:#0f3460;color:#53a8e2}
+.status-success{background:#1a4a2e;color:#27ae60}
+.status-error{background:#4a1a1a;color:#e94560}
+.preview{background:#fff;color:#000;padding:15px;border-radius:5px;font-family:'Courier New',monospace;font-size:11px;white-space:pre;line-height:1.4;max-height:400px;overflow-y:auto;margin-top:15px}
+.ticket-section{margin-top:15px}
+.ticket-section label{display:block;margin-bottom:5px;color:#aaa;font-size:12px}
+.ticket-section input,.ticket-section textarea{width:100%;padding:8px;border:1px solid #333;border-radius:5px;background:#0f3460;color:#fff;font-size:13px;margin-bottom:10px}
+.ticket-section textarea{height:100px;resize:vertical}
+#printerStatus{margin-top:10px}
+.hidden{display:none}
+@media print{
+body{background:#fff;color:#000}
+.btn-group,.no-print{display:none!important}
+.preview{border:1px solid #000}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Impresora POS-58</h1>
+
+<div class="panel">
+<h2>Conexion de Impresora</h2>
+<button class="btn btn-primary" id="btnConnect" onclick="connectPrinter()">
+Conectar Impresora USB
+</button>
+<div id="printerStatus" class="status status-info">No conectada</div>
+</div>
+
+<div class="panel">
+<h2>Vista Previa del Ticket</h2>
+<div class="preview" id="ticketPreview">Cargando vista previa...</div>
+<div class="btn-group">
+<button class="btn btn-success" id="btnPrint" onclick="printTicket()" disabled>
+IMPRIMIR
+</button>
+<button class="btn btn-secondary" onclick="downloadEscPos()">
+DESCARGAR ESC/POS
+</button>
+</div>
+</div>
+
+<div class="panel no-print">
+<h2>Impresion por Archivo (sin WebUSB)</h2>
+<p style="font-size:12px;color:#aaa;margin-bottom:10px">
+Si tu navegador no soporta WebUSB, podes usar este metodo:
+</p>
+<div class="btn-group">
+<button class="btn btn-secondary" onclick="copyToPrinter()">
+Copiar archivo .bin
+</button>
+</div>
+<div id="copyStatus" class="status status-info" style="margin-top:10px"></div>
+</div>
+</div>
+
+<script>
+let printerDevice = null;
+let printerEndpoint = null;
+
+const ESC = '\x1b';
+const GS = '\x1d';
+
+function generateEscPos() {
+    let cmd = '';
+    cmd += ESC + '@';
+    cmd += GS + 'V' + '\x00';
+    cmd += ESC + 't' + '\x00';
+    cmd += ESC + 'a' + '\x01';
+    cmd += GS + '!' + '\x30';
+    cmd += 'SUPERMERCADO\n';
+    cmd += GS + '!' + '\x00';
+    cmd += 'Mayorista y Minorista\n';
+    cmd += 'Ruta 5 km 6.5 - Ciudad\n';
+    cmd += 'Tel: (021) 123-456\n';
+    cmd += 'RUC: 1234567-8\n';
+    cmd += '\n';
+    cmd += ESC + 'a' + '\x00';
+    cmd += '*'.repeat(32) + '\n';
+    cmd += 'Ticket Nro: 0001-00001234\n';
+    cmd += 'Fecha: 18/09/2026  Hora: 14:30\n';
+    cmd += 'Cajero: Maria Lopez\n';
+    cmd += '*'.repeat(32) + '\n\n';
+    cmd += 'CANT'.padEnd(5) + 'ARTICULO'.padEnd(12) + 'PRECIO'.padStart(7) + ' ' + 'TOTAL'.padStart(7) + '\n';
+    cmd += '-'.repeat(32) + '\n';
+    const items = [
+        {nom:'Leche entera 1L',cant:2,prec:'8.500',total:'17.000'},
+        {nom:'Pan lactal 500g',cant:1,prec:'12.000',total:'12.000'},
+        {nom:'Mantequilla 200g',cant:1,prec:'9.500',total:'9.500'},
+        {nom:'Arroz 1kg',cant:3,prec:'7.000',total:'21.000'},
+        {nom:'Fideos 500g',cant:2,prec:'6.500',total:'13.000'},
+        {nom:'Atun lata 170g',cant:4,prec:'11.000',total:'44.000'}
+    ];
+    items.forEach(i => {
+        if (i.nom.length <= 11) {
+            cmd += String(i.cant).padEnd(5) + i.nom.padEnd(12) + i.prec.padStart(7) + ' ' + i.total.padStart(7) + '\n';
+        } else {
+            cmd += i.nom.slice(0, 32) + '\n';
+            cmd += String(i.cant).padEnd(5) + ''.padEnd(12) + i.prec.padStart(7) + ' ' + i.total.padStart(7) + '\n';
+        }
+    });
+    cmd += '-'.repeat(32) + '\n';
+    cmd += GS + '!' + '\x10';
+    cmd += 'TOTAL: Gs. 116.500'.padStart(32) + '\n';
+    cmd += GS + '!' + '\x00';
+    cmd += '\n';
+    cmd += 'Son: CIENTO DIECISEIS MIL\n';
+    cmd += 'QUINIENTOS GUARANIES\n';
+    cmd += '*'.repeat(32) + '\n\n';
+    cmd += ESC + 'a' + '\x01';
+    cmd += 'Gracias por su compra!\n';
+    cmd += 'Su satisfaccion es nuestra\n';
+    cmd += 'prioridad\n\n';
+    cmd += '-'.repeat(32) + '\n\n\n';
+    cmd += GS + 'V' + '\x01';
+    return cmd;
+}
+
+function generatePreview() {
+    let txt = '';
+    txt += '       SUPERMERCADO\n';
+    txt += '   Mayorista y Minorista\n';
+    txt += '  Ruta 5 km 6.5 - Ciudad\n';
+    txt += '     Tel: (021) 123-456\n';
+    txt += '      RUC: 1234567-8\n\n';
+    txt += '********************************\n';
+    txt += 'Ticket Nro: 0001-00001234\n';
+    txt += 'Fecha: 18/09/2026  Hora: 14:30\n';
+    txt += 'Cajero: Maria Lopez\n';
+    txt += '********************************\n\n';
+    txt += 'CANT ARTICULO     PRECIO   TOTAL\n';
+    txt += '--------------------------------\n';
+    txt += 'Leche entera 1L\n';
+    txt += '2                  8.500  17.000\n';
+    txt += 'Pan lactal 500g\n';
+    txt += '1                 12.000  12.000\n';
+    txt += 'Mantequilla 200g\n';
+    txt += '1                  9.500   9.500\n';
+    txt += 'Arroz 1kg          7.000  21.000\n';
+    txt += '3                  7.000  21.000\n';
+    txt += '--------------------------------\n';
+    txt += '         TOTAL: Gs. 116.500\n\n';
+    txt += 'Son: CIENTO DIECISEIS MIL\n';
+    txt += 'QUINIENTOS GUARANIES\n';
+    txt += '********************************\n\n';
+    txt += '    Gracias por su compra!\n';
+    txt += '  Su satisfaccion es nuestra\n';
+    txt += '           prioridad\n\n';
+    txt += '--------------------------------\n';
+    return txt;
+}
+
+document.getElementById('ticketPreview').textContent = generatePreview();
+
+function setStatus(msg, type) {
+    const el = document.getElementById('printerStatus');
+    el.textContent = msg;
+    el.className = 'status status-' + type;
+}
+
+async function connectPrinter() {
+    try {
+        if (!navigator.usb) {
+            setStatus('Tu navegador no soporta WebUSB. Usa Chrome/Edge.', 'error');
+            return;
+        }
+        printerDevice = await navigator.usb.requestDevice({filters: []});
+        await printerDevice.open();
+        if (printerDevice.configuration === null) {
+            await printerDevice.selectConfiguration(1);
+        }
+        const iface = printerDevice.configuration.interfaces[0];
+        printerEndpoint = iface.endpoints.find(e => e.direction === 'out');
+        if (!printerEndpoint) {
+            const alt = iface.alternates[0];
+            printerEndpoint = alt.endpoints.find(e => e.direction === 'out');
+        }
+        await printerDevice.claimInterface(iface.interfaceNumber);
+        document.getElementById('btnPrint').disabled = false;
+        setStatus('Conectada: ' + printerDevice.productName, 'success');
+    } catch (e) {
+        setStatus('Error: ' + e.message, 'error');
+        printerDevice = null;
+        printerEndpoint = null;
+    }
+}
+
+function strToUint8(str) {
+    const arr = [];
+    for (let i = 0; i < str.length; i++) {
+        arr.push(str.charCodeAt(i) & 0xFF);
+    }
+    return new Uint8Array(arr);
+}
+
+async function printTicket() {
+    if (!printerDevice || !printerEndpoint) {
+        setStatus('Primero conecta la impresora', 'error');
+        return;
+    }
+    try {
+        setStatus('Imprimiendo...', 'info');
+        const data = strToUint8(generateEscPos());
+        await printerDevice.transferOut(printerEndpoint.endpointNumber, data);
+        setStatus('Ticket impreso correctamente!', 'success');
+    } catch (e) {
+        setStatus('Error al imprimir: ' + e.message, 'error');
+    }
+}
+
+function downloadEscPos() {
+    const data = generateEscPos();
+    const blob = new Blob([data], {type: 'application/octet-stream'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ticket_pos58.bin';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function copyToPrinter() {
+    const el = document.getElementById('copyStatus');
+    el.textContent = 'Copiando al portapapeles...';
+    el.className = 'status status-info';
+
+    fetch('test_ticket_escpos.php')
+        .then(r => r.arrayBuffer())
+        .then(buf => {
+            const bytes = new Uint8Array(buf);
+            let text = '';
+            for (let i = 0; i < bytes.length; i++) {
+                if (bytes[i] >= 32 && bytes[i] < 127) {
+                    text += String.fromCharCode(bytes[i]);
+                }
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                el.textContent = 'Copiado! Pegalo en una terminal: copy ticket.bin LPT1 o copy ticket.bin \\\\PC\\impresora';
+                el.className = 'status status-success';
+            }).catch(() => {
+                el.textContent = 'No se pudo copiar. Usa el boton DESCARGAR ESC/POS';
+                el.className = 'status status-error';
+            });
+        });
+}
+</script>
+</body>
+</html>

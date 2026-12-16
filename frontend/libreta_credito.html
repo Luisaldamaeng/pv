@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion de Credito</title>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f6faff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e0e5ec;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #00216e;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1::before {
+            content: "💰";
+            font-size: 24px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Botones */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: #00216e;
+            color: white;
+        }
+
+        .btn-success {
+            background: #00310c;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Tarjetas de resumen */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-left: 4px solid;
+        }
+
+        .stat-card.deuda {
+            border-left-color: #dc3545;
+        }
+
+        .stat-card.pagado {
+            border-left-color: #28a745;
+        }
+
+        .stat-card.pendiente {
+            border-left-color: #ffc107;
+        }
+
+        .stat-card.clientes {
+            border-left-color: #00216e;
+        }
+
+        .stat-card .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .stat-card.deuda .stat-value { color: #dc3545; }
+        .stat-card.pagado .stat-value { color: #28a745; }
+        .stat-card.pendiente .stat-value { color: #ffc107; }
+        .stat-card.clientes .stat-value { color: #00216e; }
+
+        /* Busqueda */
+        .search-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .search-row {
+            display: flex;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #00216e;
+        }
+
+        /* Tabla */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .table-scroll {
+            max-height: 500px;
+            overflow-y: auto;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .table-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e0e5ec;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h3 {
+            font-size: 16px;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tr:hover {
+            background: #f6faff;
+        }
+
+        tr:not(:last-child) {
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-pendiente {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-parcial {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .badge-pagado {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            color: #00216e;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .modal-body table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .modal-body table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .modal-body table td:first-child {
+            width: 40%;
+            color: #666;
+        }
+
+        /* Info cliente */
+        .cliente-info {
+            background: #f6faff;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .cliente-info h4 {
+            color: #00216e;
+            margin-bottom: 8px;
+        }
+
+        .cliente-info p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .cliente-info .deuda-total {
+            font-size: 24px;
+            font-weight: 700;
+            color: #dc3545;
+        }
+
+        /* Checkboxes */
+        .checkbox-cell {
+            width: 40px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* Acciones */
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-icon {
+            padding: 6px 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #f0f0f0;
+            color: #333;
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: #00216e;
+            color: white;
+        }
+
+        .btn-icon.pay:hover {
+            background: #28a745;
+        }
+
+        /* Formato moneda */
+        .currency {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        /* Loader */
+        .loader {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state::before {
+            content: "📋";
+            font-size: 48px;
+            display: block;
+            margin-bottom: 16px;
+        }
+
+        /* Export Dropdown */
+        .export-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .export-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            margin-top: 4px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            min-width: 180px;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .export-menu.active {
+            display: block;
+        }
+
+        .export-menu a {
+            display: block;
+            padding: 10px 16px;
+            color: #333;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .export-menu a:hover {
+            background: #f0f7ff;
+            color: #00216e;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .search-row {
+                flex-direction: column;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+
+        /* Consola de Errores */
+        .console-toggle {
+            position: fixed;
+            bottom: 8px;
+            right: 8px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #1f2937;
+            color: #fff;
+            border: 2px solid #dc2626;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .console-toggle .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #dc2626;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .console-panel {
+            position: fixed;
+            bottom: 50px;
+            right: 8px;
+            width: 420px;
+            max-height: 300px;
+            background: #111827;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            display: none;
+            z-index: 9998;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            font-family: 'Courier New', monospace;
+        }
+        .console-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 10px;
+            background: #1f2937;
+            border-bottom: 1px solid #374151;
+        }
+        .console-header span {
+            color: #f87171;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .console-header button {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .console-body {
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 6px;
+        }
+        .console-entry {
+            padding: 4px 6px;
+            border-bottom: 1px solid #1f2937;
+            font-size: 10px;
+            line-height: 1.4;
+        }
+        .console-entry.error { color: #f87171; }
+        .console-entry.warn { color: #fbbf24; }
+        .console-entry.info { color: #60a5fa; }
+        .console-entry .time { color: #6b7280; margin-right: 6px; }
+        .console-entry .source { color: #a78bfa; }
+        .console-entry .msg { color: #e5e7eb; }
+        .console-entry .detail { 
+            color: #9ca3af; 
+            font-size: 10px; 
+            margin-top: 4px; 
+            padding: 4px 6px;
+            background: #1f2937;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: 'Courier New', monospace;
+            line-height: 1.4;
+        }
+        .console-clear {
+            background: none;
+            border: 1px solid #374151;
+            color: #9ca3af;
+            padding: 2px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+        }
+        .console-clear:hover { background: #374151; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Gestion de Credito</h1>
+            <div class="header-actions">
+                <button class="btn btn-success" onclick="abrirModalPago()">💰 Nuevo Pago</button>
+                <button class="btn btn-primary" onclick="abrirModalRecibos()">🧾 Recibos</button>
+                <button class="btn btn-secondary" onclick="window.location.href='menu.html'">Menu</button>
+                <button class="btn btn-primary" onclick="window.location.href='libreta_reporte_deudas.php'">📋 Ver Informe</button>
+                <div class="export-dropdown">
+                    <button class="btn btn-primary" onclick="toggleExportMenu()">📊 Exportar ▾</button>
+                    <div class="export-menu" id="exportMenu">
+                        <a href="#" onclick="exportarCSV(event)">📄 Exportar CSV</a>
+                        <a href="#" onclick="exportarExcel(event)">📊 Exportar Excel</a>
+                        <a href="#" onclick="exportarPDF(event)">📋 Exportar PDF</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadisticas -->
+        <div class="stats-grid">
+            <div class="stat-card clientes">
+                <div class="stat-label">Clientes con Deuda</div>
+                <div class="stat-value" id="totalClientes">0</div>
+            </div>
+            <div class="stat-card deuda">
+                <div class="stat-label">Total Deuda</div>
+                <div class="stat-value currency" id="totalDeuda">0</div>
+            </div>
+            <div class="stat-card pagado">
+                <div class="stat-label">Total Pagado</div>
+                <div class="stat-value currency" id="totalPagado">0</div>
+            </div>
+            <div class="stat-card pendiente">
+                <div class="stat-label">Saldo Pendiente</div>
+                <div class="stat-value currency" id="saldoPendiente">0</div>
+            </div>
+        </div>
+
+        <!-- Busqueda -->
+        <div class="search-section">
+            <div class="search-row">
+                <div class="form-group">
+                    <label>Buscar Cliente</label>
+                    <select id="buscarCliente" style="width: 100%;">
+                        <option value="">Todos los clientes</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 0 0 auto;">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-primary" onclick="buscarFacturas()">🔍 Buscar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de facturas -->
+        <div class="table-container">
+            <div class="table-header">
+                <h3 id="tituloTabla">Todas las Facturas Pendientes</h3>
+                <span id="countFacturas">0 facturas</span>
+            </div>
+            <div class="table-scroll">
+                <div id="tablaContainer">
+                    <div class="loader">Cargando datos...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Pago General -->
+    <div class="modal" id="modalPago">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>Registrar Pago</h3>
+                <button class="modal-close" onclick="cerrarModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Cliente</label>
+                    <select id="selectClientePago" style="width: 100%;"></select>
+                </div>
+                <div id="infoClienteSeleccionado" style="display:none;">
+                    <div class="cliente-info">
+                        <h4 id="modalClienteNombre">Cliente</h4>
+                        <p>Saldo Pendiente: <strong id="modalSaldoTotal" class="currency"></strong></p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Monto a Pagar</label>
+                    <input type="number" id="montoPago" min="1" placeholder="Ingrese el monto" oninput="previsualizarFIFO()">
+                </div>
+                <div class="form-group">
+                    <label>Metodo de Pago</label>
+                    <select id="metodoPago">
+                        <option value="efectivo">Efectivo</option>
+                        <option value="tarjeta">Tarjeta</option>
+                        <option value="transferencia">Transferencia</option>
+                        <option value="cheque">Cheque</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Referencia / Nro. Comprobante</label>
+                    <input type="text" id="referenciaPago" placeholder="Opcional">
+                </div>
+                <div id="vistaPreviaFIFO" style="display:none; margin-top: 16px;">
+                    <label style="font-size:12px; color:#666; font-weight:500; text-transform:uppercase; letter-spacing:0.5px;">Distribucion del Pago (FIFO)</label>
+                    <table style="width:100%; margin-top:8px; font-size:13px;">
+                        <thead>
+                            <tr style="background:#f8f9fa;">
+                                <th style="padding:8px; text-align:left;">Factura</th>
+                                <th style="padding:8px; text-align:right;">Saldo</th>
+                                <th style="padding:8px; text-align:right;">A Pagar</th>
+                                <th style="padding:8px; text-align:center;">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoFIFO"></tbody>
+                        <tfoot id="pieFIFO"></tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+                <button class="btn btn-success" onclick="confirmarPago()">💰 Confirmar Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Recibos -->
+    <div class="modal" id="modalRecibos">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3>Recibos de Pago</h3>
+                <button class="modal-close" onclick="cerrarModalRecibos()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="search-row" style="margin-bottom: 16px;">
+                    <div class="form-group">
+                        <label>Fecha Inicio</label>
+                        <input type="date" id="reciboFechaInicio" value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Fin</label>
+                        <input type="date" id="reciboFechaFin" value="">
+                    </div>
+                    <div class="form-group" style="flex: 0 0 auto;">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-primary" onclick="cargarRecibos()">🔍 Buscar</button>
+                    </div>
+                </div>
+                <div id="recibosContainer">
+                    <div class="loader">Cargando recibos...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Detalle -->
+    <div class="modal" id="modalDetalle">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3>Detalle del Cliente</h3>
+                <button class="modal-close" onclick="cerrarDetalle()">&times;</button>
+            </div>
+            <div class="modal-body" id="detalleContent">
+                <div class="loader">Cargando...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consola de Errores -->
+    <button class="console-toggle" id="console_toggle" title="Consola de errores">
+        <span style="font-family:monospace;font-weight:bold">!</span>
+        <div class="badge" id="console_badge">0</div>
+    </button>
+    <div class="console-panel" id="console_panel">
+        <div class="console-header">
+            <span>ERROR LOG</span>
+            <div>
+                <button class="console-clear" id="console_copy">Copiar</button>
+                <button class="console-clear" id="console_clear">Limpiar</button>
+            </div>
+        </div>
+        <div class="console-body" id="console_body"></div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        // === CONSOLA DE ERRORES ===
+        const consoleBody = document.getElementById('console_body');
+        const consolePanel = document.getElementById('console_panel');
+        const consoleToggle = document.getElementById('console_toggle');
+        const consoleBadge = document.getElementById('console_badge');
+        const consoleClear = document.getElementById('console_clear');
+        const consoleCopy = document.getElementById('console_copy');
+        let errorCount = 0;
+
+        function logConsole(type, source, msg, detail) {
+            errorCount++;
+            consoleBadge.textContent = errorCount;
+            consoleBadge.style.display = 'flex';
+            const now = new Date();
+            const ts = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0') + ':' + String(now.getSeconds()).padStart(2,'0');
+            const entry = document.createElement('div');
+            entry.className = 'console-entry ' + type;
+            let html = '<span class="time">[' + ts + ']</span>' +
+                       '<span class="source">[' + source + ']</span> ' +
+                       '<span class="msg">' + msg + '</span>';
+            if (detail) {
+                html += '<div class="detail">' + detail + '</div>';
+            }
+            entry.innerHTML = html;
+            consoleBody.appendChild(entry);
+            consoleBody.scrollTop = consoleBody.scrollHeight;
+        }
+
+        // Obtener stack trace limpio
+        function getStackTrace() {
+            try {
+                throw new Error();
+            } catch (e) {
+                return e.stack || '';
+            }
+        }
+
+        // Obtener nombre de funcion desde el stack
+        function getFunctionName() {
+            const stack = getStackTrace();
+            const lines = stack.split('\n');
+            for (let i = 2; i < lines.length; i++) {
+                const match = lines[i].match(/at\s+(\w+)\s*\(/);
+                if (match && match[1] !== 'logConsole' && match[1] !== 'getStackTrace' && match[1] !== 'getFunctionName') {
+                    return match[1];
+                }
+            }
+            return 'anonymous';
+        }
+
+        consoleToggle.addEventListener('click', function() {
+            const visible = consolePanel.style.display === 'block';
+            consolePanel.style.display = visible ? 'none' : 'block';
+        });
+        consoleClear.addEventListener('click', function() {
+            consoleBody.innerHTML = '';
+            errorCount = 0;
+            consoleBadge.style.display = 'none';
+        });
+        consoleCopy.addEventListener('click', function() {
+            var entries = consoleBody.querySelectorAll('.console-entry');
+            if (!entries.length) return;
+            var lines = [];
+            entries.forEach(function(e) { lines.push(e.textContent.trim()); });
+            var text = lines.join('\n');
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); consoleCopy.textContent = 'Copiado!'; }
+            catch(e) { consoleCopy.textContent = 'Error'; }
+            document.body.removeChild(ta);
+            setTimeout(function() { consoleCopy.textContent = 'Copiar'; }, 1500);
+        });
+
+        // Capturar errores JS globales
+        window.onerror = function(msg, url, line, col, error) {
+            let detail = 'Archivo: ' + (url || 'desconocido').split('/').pop() + '\nLinea: ' + line + ':' + col;
+            if (error && error.stack) {
+                detail += '\n\nStack Trace:\n' + error.stack;
+            }
+            logConsole('error', 'JS', msg, detail);
+            return false;
+        };
+        window.addEventListener('unhandledrejection', function(e) {
+            let detail = '';
+            if (e.reason) {
+                detail = typeof e.reason === 'object' ? JSON.stringify(e.reason) : e.reason.toString();
+            }
+            logConsole('error', 'PROMISE', 'Promise rechazada sin manejar', detail);
+        });
+
+        // Override console.error
+        const origError = console.error;
+        console.error = function() {
+            origError.apply(console, arguments);
+            const stack = getStackTrace();
+            const shortStack = stack.split('\n').slice(2, 5).join('\n');
+            logConsole('error', 'CONSOLE', Array.from(arguments).join(' '), shortStack ? 'Ubicacion:\n' + shortStack : '');
+        };
+
+        // Interceptar fetch para capturar errores de red
+        const origFetch = window.fetch;
+        window.fetch = function() {
+            const url = arguments[0];
+            return origFetch.apply(this, arguments).catch(function(err) {
+                let detail = 'URL: ' + url;
+                if (err.stack) detail += '\nStack: ' + err.stack.split('\n').slice(0, 3).join('\n');
+                logConsole('error', 'FETCH', 'Error de conexion: ' + err.message, detail);
+                throw err;
+            });
+        };
+
+        // === CODIGO PRINCIPAL ===
+        const API_BASE = '../backend/libreta_api.php';
+        let clientesData = [];
+        let facturasData = [];
+
+        // Formatear moneda
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('es-PY', {
+                style: 'currency',
+                currency: 'PYG',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // Formatear fecha
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('es-PY');
+        }
+
+        // Cargar clientes
+        async function cargarClientes() {
+            try {
+                const response = await fetch(`${API_BASE}?accion=listar_clientes`);
+                const result = await response.json();
+                if (result.success) {
+                    clientesData = result.data;
+                    const select = $('#buscarCliente');
+                    select.empty().append('<option value="">Todos los clientes</option>');
+                    result.data.forEach(c => {
+                        select.append(`<option value="${c.codigo}">${c.cliente} (${formatCurrency(c.saldo_pendiente)})</option>`);
+                    });
+                    select.select2();
+                    select.on('change', function() {
+                        buscarFacturas();
+                    });
+                }
+            } catch (error) {
+                const fn = getFunctionName();
+                logConsole('error', 'API', 'Error al cargar clientes', 'Funcion: ' + fn + '\nMensaje: ' + error.message + (error.stack ? '\nStack: ' + error.stack.split('\n').slice(0, 3).join('\n') : ''));
+            }
+        }
+
+        // Cargar resumen
+        async function cargarResumen() {
+            try {
+                const response = await fetch(`${API_BASE}?accion=resumen`);
+                const result = await response.json();
+                if (result.success) {
+                    document.getElementById('totalClientes').textContent = result.clientes_deudores;
+                    document.getElementById('totalDeuda').textContent = formatCurrency(result.total_deuda);
+                    document.getElementById('totalPagado').textContent = formatCurrency(result.total_pagado);
+                    document.getElementById('saldoPendiente').textContent = formatCurrency(result.saldo_pendiente);
+                }
+            } catch (error) {
+                const fn = getFunctionName();
+                logConsole('error', 'API', 'Error al cargar resumen', 'Funcion: ' + fn + '\nMensaje: ' + error.message + (error.stack ? '\nStack: ' + error.stack.split('\n').slice(0, 3).join('\n') : ''));
+            }
+        }
+
+        // Cargar facturas pendientes
+        async function cargarFacturas(clienteCodigo = '') {
+            const container = document.getElementById('tablaContainer');
+            container.innerHTML = '<div class="loader">Cargando facturas...</div>';
+
+            try {
+                let url = `${API_BASE}?accion=detalle_cliente`;
+                if (clienteCodigo) {
+                    url += `&cliecodignom=${clienteCodigo}`;
+                }
+
+                const response = await fetch(url);
+                const result = await response.json();
+
+                if (result.success && result.data.length > 0) {
+                    facturasData = result.data;
+                    renderTabla(result.data);
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <p>No se encontraron facturas pendientes</p>
+                        </div>`;
+                }
+            } catch (error) {
+                const fn = getFunctionName();
+                logConsole('error', 'API', 'Error al cargar facturas', 'Funcion: ' + fn + '\nMensaje: ' + error.message + (error.stack ? '\nStack: ' + error.stack.split('\n').slice(0, 3).join('\n') : ''));
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p>Error al cargar datos</p>
+                    </div>`;
+            }
+        }
+
+        // Renderizar tabla
+        function renderTabla(data) {
+            const container = document.getElementById('tablaContainer');
+            const facturasPendientes = data.filter(f => {
+                if (f.entrada == 0 && f.salida > 0) return false;
+                return (parseInt(f.entrada) - parseInt(f.salida)) > 0;
+            });
+            document.getElementById('countFacturas').textContent = `${facturasPendientes.length} pendientes de ${data.length}`;
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="checkbox-cell"><input type="checkbox" id="selectAll" onclick="toggleAll(this)"></th>
+                            <th>Factura</th>
+                            <th>Fecha</th>
+                            <th>Concepto</th>
+                            <th>Cantidad</th>
+                            <th>Entrada</th>
+                            <th>Pagado</th>
+                            <th>Saldo</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+
+            data.forEach(f => {
+                const esPago = f.entrada == 0 && f.salida > 0;
+                const saldoReal = parseInt(f.entrada) - parseInt(f.salida);
+                const estado = esPago ? 'Pago' : (saldoReal <= 0 ? 'Pagado' : (f.salida > 0 ? 'Parcial' : 'Pendiente'));
+                const badgeClass = esPago ? 'badge-pagado' : (saldoReal <= 0 ? 'badge-pagado' : (f.salida > 0 ? 'badge-parcial' : 'badge-pendiente'));
+                const disabled = saldoReal <= 0 ? 'disabled' : '';
+                const rowStyle = esPago ? 'font-weight:bold;background:#d4edda;' : '';
+                const checkDisabled = esPago ? 'disabled' : '';
+
+                html += `
+                    <tr style="${rowStyle}">
+                        <td class="checkbox-cell">
+                            <input type="checkbox" class="row-check" value="${f.id}" ${checkDisabled}>
+                        </td>
+                        <td>${esPago ? (f.tipo_doc || f.movifact || '-') : (f.movifact || '-')}</td>
+                        <td>${formatDate(f.fecha_carga)}</td>
+                        <td>${f.concepto || '-'}</td>
+                        <td>${f.cantidad || (esPago ? '' : 1)}</td>
+                        <td class="currency">${esPago ? '' : formatCurrency(f.entrada)}</td>
+                        <td class="currency">${esPago ? formatCurrency(f.salida) : (f.salida > 0 ? formatCurrency(f.salida) : '')}</td>
+                        <td class="currency">${esPago ? '0' : formatCurrency(saldoReal)}</td>
+                        <td><span class="badge ${badgeClass}">${estado}</span></td>
+                        <td class="actions">
+                            ${!esPago ? `
+                                <button class="btn-icon pay" onclick="abrirModalPago()" title="Registrar Pago">
+                                    💰
+                                </button>
+                            ` : ''}
+                            ${!esPago ? `
+                                <button class="btn-icon" onclick="verDetalle(${f.id})" title="Ver Detalle">
+                                    📄
+                                </button>
+                            ` : ''}
+                            ${esPago ? `
+                                <button class="btn-icon" onclick="imprimirReciboPago({recibo_id: '${f.tipo_doc || f.movifact}', cliente: '${f.cliente || ''}', monto_total: ${f.salida}, fecha: '${f.fecha_pago || f.fecha_carga}', metodo: '${f.metodo_pago || 'efectivo'}', referencia: '${f.referencia || ''}'})" title="Imprimir Recibo">
+                                    🖨️
+                                </button>
+                            ` : ''}
+                        </td>
+                    </tr>`;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        // Seleccionar todos
+        function toggleAll(checkbox) {
+            document.querySelectorAll('.row-check:not(:disabled)').forEach(cb => {
+                cb.checked = checkbox.checked;
+            });
+        }
+
+        // Buscar facturas
+        function buscarFacturas() {
+            const clienteCodigo = document.getElementById('buscarCliente').value;
+            cargarFacturas(clienteCodigo);
+
+            if (clienteCodigo) {
+                // Mostrar datos del cliente seleccionado en las tarjetas
+                fetch(`${API_BASE}?accion=detalle_cliente&cliecodignom=${clienteCodigo}`)
+                    .then(r => r.json())
+                    .then(result => {
+                        if (result.success && result.resumen) {
+                            document.getElementById('totalClientes').textContent = '1';
+                            document.getElementById('totalDeuda').textContent = formatCurrency(result.resumen.total_deuda);
+                            document.getElementById('totalPagado').textContent = formatCurrency(result.resumen.total_pagado);
+                            document.getElementById('saldoPendiente').textContent = formatCurrency(result.resumen.saldo_pendiente);
+                        }
+                    })
+                    .catch(() => {});
+            } else {
+                // Mostrar resumen global
+                cargarResumen();
+            }
+        }
+
+        // Variables para el modal de pago general
+        let clienteSeleccionado = null;
+        let facturasClienteActual = [];
+        let select2Inicializado = false;
+
+        // Inicializar select2 una sola vez
+        function initSelect2Pago() {
+            const select = $('#selectClientePago');
+            if (select2Inicializado) return;
+
+            select.select2({
+                placeholder: 'Seleccionar cliente...',
+                allowClear: true,
+                dropdownParent: $('#modalPago')
+            });
+
+            select.on('select2:select', function(e) {
+                clienteSeleccionado = clientesData.find(c => String(c.codigo) === String(e.params.data.id));
+                if (clienteSeleccionado) {
+                    document.getElementById('infoClienteSeleccionado').style.display = 'block';
+                    document.getElementById('modalClienteNombre').textContent = clienteSeleccionado.cliente;
+                    document.getElementById('modalSaldoTotal').textContent = formatCurrency(clienteSeleccionado.saldo_pendiente);
+                    document.getElementById('montoPago').value = clienteSeleccionado.saldo_pendiente;
+                    document.getElementById('montoPago').max = clienteSeleccionado.saldo_pendiente;
+                    previsualizarFIFO();
+                }
+            });
+
+            select.on('select2:unselect', function() {
+                clienteSeleccionado = null;
+                document.getElementById('infoClienteSeleccionado').style.display = 'none';
+                document.getElementById('vistaPreviaFIFO').style.display = 'none';
+            });
+
+            select2Inicializado = true;
+        }
+
+        // Abrir modal de pago general
+        function abrirModalPago() {
+            initSelect2Pago();
+
+            // Poblar opciones
+            const select = $('#selectClientePago');
+            select.empty().append('<option value="">Seleccionar cliente...</option>');
+            clientesData.forEach(c => {
+                select.append(`<option value="${c.codigo}">${c.cliente} (${formatCurrency(c.saldo_pendiente)})</option>`);
+            });
+            select.val(null).trigger('change');
+
+            // Resetear campos
+            clienteSeleccionado = null;
+            document.getElementById('montoPago').value = '';
+            document.getElementById('referenciaPago').value = '';
+            document.getElementById('vistaPreviaFIFO').style.display = 'none';
+            document.getElementById('infoClienteSeleccionado').style.display = 'none';
+
+            document.getElementById('modalPago').classList.add('active');
+        }
+
+        // Previsualizar distribucion FIFO
+        async function previsualizarFIFO() {
+            const monto = parseInt(document.getElementById('montoPago').value) || 0;
+            const tbody = document.getElementById('cuerpoFIFO');
+            const tfoot = document.getElementById('pieFIFO');
+            const container = document.getElementById('vistaPreviaFIFO');
+            
+            if (!clienteSeleccionado || monto <= 0) {
+                container.style.display = 'none';
+                return;
+            }
+            
+            // Obtener facturas pendientes del cliente
+            try {
+                const response = await fetch(`${API_BASE}?accion=detalle_cliente&cliecodignom=${clienteSeleccionado.codigo}`);
+                const result = await response.json();
+                
+                if (!result.success || result.data.length === 0) {
+                    container.style.display = 'none';
+                    return;
+                }
+                
+                // Filtrar solo facturas con saldo pendiente (entrada > 0 y saldo real > 0)
+                facturasClienteActual = result.data.filter(f => f.entrada > 0 && (parseInt(f.entrada) - parseInt(f.salida)) > 0);
+                
+                if (facturasClienteActual.length === 0) {
+                    container.style.display = 'none';
+                    return;
+                }
+                
+                let montoRestante = monto;
+                let htmlBody = '';
+                let totalAplicado = 0;
+                
+                facturasClienteActual.forEach(f => {
+                    if (montoRestante <= 0) return;
+                    
+                    const saldo = f.saldo;
+                    const pago = Math.min(montoRestante, saldo);
+                    const nuevoSaldo = saldo - pago;
+                    const estado = nuevoSaldo <= 0 ? 'Pagado' : 'Parcial';
+                    const badgeClass = nuevoSaldo <= 0 ? 'badge-pagado' : 'badge-parcial';
+                    
+                    htmlBody += `
+                        <tr>
+                            <td style="padding:8px; border-bottom:1px solid #eee;">${f.movifact}</td>
+                            <td style="padding:8px; border-bottom:1px solid #eee; text-align:right;">${formatCurrency(saldo)}</td>
+                            <td style="padding:8px; border-bottom:1px solid #eee; text-align:right; color:#28a745; font-weight:600;">${formatCurrency(pago)}</td>
+                            <td style="padding:8px; border-bottom:1px solid #eee; text-align:center;"><span class="badge ${badgeClass}">${estado}</span></td>
+                        </tr>`;
+                    
+                    montoRestante -= pago;
+                    totalAplicado += pago;
+                });
+                
+                tbody.innerHTML = htmlBody;
+                
+                // Pie de tabla con resumen
+                let htmlFoot = `
+                    <tr style="background:#f8f9fa; font-weight:600;">
+                        <td style="padding:8px;">TOTAL</td>
+                        <td style="padding:8px; text-align:right;">${formatCurrency(facturasClienteActual.reduce((sum, f) => sum + f.saldo, 0))}</td>
+                        <td style="padding:8px; text-align:right; color:#28a745;">${formatCurrency(totalAplicado)}</td>
+                        <td style="padding:8px;"></td>
+                    </tr>`;
+                
+                if (montoRestante > 0) {
+                    htmlFoot += `
+                        <tr style="background:#fff3cd;">
+                            <td colspan="2" style="padding:8px; text-align:right; color:#856404;">Saldo sobrante:</td>
+                            <td style="padding:8px; text-align:right; color:#856404; font-weight:600;">${formatCurrency(montoRestante)}</td>
+                            <td style="padding:8px; text-align:center;"><span class="badge badge-parcial">Entrega Parcial</span></td>
+                        </tr>`;
+                }
+                
+                tfoot.innerHTML = htmlFoot;
+                container.style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error al cargar facturas:', error);
+                container.style.display = 'none';
+            }
+        }
+
+        // Cerrar modal
+        function cerrarModal() {
+            document.getElementById('modalPago').classList.remove('active');
+            clienteSeleccionado = null;
+            facturasClienteActual = [];
+        }
+
+        // === MODAL DE RECIBOS ===
+        function abrirModalRecibos() {
+            const hoy = new Date();
+            const hace30 = new Date(hoy);
+            hace30.setDate(hace30.getDate() - 30);
+            document.getElementById('reciboFechaInicio').value = hace30.toISOString().split('T')[0];
+            document.getElementById('reciboFechaFin').value = hoy.toISOString().split('T')[0];
+            document.getElementById('modalRecibos').classList.add('active');
+            cargarRecibos();
+        }
+
+        function cerrarModalRecibos() {
+            document.getElementById('modalRecibos').classList.remove('active');
+        }
+
+        async function cargarRecibos() {
+            const container = document.getElementById('recibosContainer');
+            container.innerHTML = '<div class="loader">Cargando recibos...</div>';
+            const fechaInicio = document.getElementById('reciboFechaInicio').value;
+            const fechaFin = document.getElementById('reciboFechaFin').value;
+
+            try {
+                let url = `${API_BASE}?accion=listar_recibos&fecha_inicio=${fechaInicio}&fecha_fin=${fechaFin}`;
+                const response = await fetch(url);
+                const result = await response.json();
+
+                if (result.success && result.data.length > 0) {
+                    let html = `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Recibo N°</th>
+                                    <th>Fecha</th>
+                                    <th>Cliente</th>
+                                    <th>Monto</th>
+                                    <th>Metodo</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+                    result.data.forEach(r => {
+                        html += `
+                            <tr>
+                                <td><strong>${r.num_recibo}</strong></td>
+                                <td>${formatDate(r.fecha)}</td>
+                                <td>${r.cliente}</td>
+                                <td class="currency">${formatCurrency(r.monto_total)}</td>
+                                <td>${r.metodo.toUpperCase()}</td>
+                                <td class="actions">
+                                    <button class="btn-icon" onclick="imprimirReciboGuardado(${r.id})" title="Imprimir Recibo">
+                                        🖨️
+                                    </button>
+                                </td>
+                            </tr>`;
+                    });
+                    html += '</tbody></table>';
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<div class="empty-state"><p>No se encontraron recibos</p></div>';
+                }
+            } catch (error) {
+                container.innerHTML = '<div class="empty-state"><p>Error al cargar recibos</p></div>';
+            }
+        }
+
+        async function imprimirReciboGuardado(reciboId) {
+            try {
+                const response = await fetch(`${API_BASE}?accion=obtener_recibo&id=${reciboId}`);
+                const result = await response.json();
+                if (result.success) {
+                    const r = result.data;
+                    imprimirRecibo({
+                        num_recibo: r.num_recibo,
+                        cliente: r.cliente,
+                        monto: r.monto_total,
+                        metodo: r.metodo,
+                        referencia: r.referencia || '',
+                        fecha: formatDate(r.fecha),
+                        cancelaciones: r.cancelaciones || []
+                    });
+                }
+            } catch (error) {
+                alert('Error al obtener recibo');
+            }
+        }
+
+        // Confirmar pago (general FIFO)
+        async function confirmarPago() {
+            if (!clienteSeleccionado) {
+                alert('Seleccione un cliente');
+                return;
+            }
+
+            const monto = parseInt(document.getElementById('montoPago').value);
+            const metodo = document.getElementById('metodoPago').value;
+            const referencia = document.getElementById('referenciaPago').value;
+
+            if (!monto || monto <= 0) {
+                alert('Ingrese un monto valido');
+                return;
+            }
+
+            if (monto > clienteSeleccionado.saldo_pendiente) {
+                alert('El monto no puede exceder el saldo pendiente del cliente');
+                return;
+            }
+
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        accion: 'registrar_pago_general',
+                        cliecodignom: clienteSeleccionado.codigo,
+                        monto: monto,
+                        metodo: metodo,
+                        referencia: referencia
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert(`Pago registrado! Recibo N° ${result.recibo_id}`);
+                    cerrarModal();
+                    cargarFacturas(document.getElementById('buscarCliente').value);
+                    cargarResumen();
+                    cargarClientes();
+                    
+                    // Imprimir recibo
+                    imprimirReciboPago(result);
+                } else {
+                    const fn = getFunctionName();
+                    logConsole('error', 'PAGO', 'Error al registrar pago', 'Funcion: ' + fn + '\nRespuesta: ' + result.message);
+                    alert(result.message);
+                }
+            } catch (error) {
+                const fn = getFunctionName();
+                logConsole('error', 'PAGO', 'Error de conexion al registrar pago', 'Funcion: ' + fn + '\nMensaje: ' + error.message + (error.stack ? '\nStack: ' + error.stack.split('\n').slice(0, 3).join('\n') : ''));
+                alert('Error al registrar pago');
+            }
+        }
+
+        // Imprimir recibo de pago
+        function imprimirRecibo(pagoData) {
+            // Construir filas de cancelaciones
+            let cancelacionesHTML = '';
+            if (pagoData.cancelaciones && pagoData.cancelaciones.length > 0) {
+                cancelacionesHTML = `
+                    <div style="margin-top: 15px; border-top: 1px dashed #000; padding-top: 10px;">
+                        <div style="font-size: 10px; color: #666; margin-bottom: 5px;">DETALLE DE CANCELACIONES:</div>`;
+                pagoData.cancelaciones.forEach(c => {
+                    cancelacionesHTML += `
+                        <div class="info-row">
+                            <span class="label">Factura ${c.factura}:</span>
+                            <span class="value">${formatCurrency(c.monto_aplicado)}</span>
+                        </div>`;
+                });
+                cancelacionesHTML += `</div>`;
+            }
+
+            let html = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Recibo de Pago</title>
+                    <style>
+                        body { 
+                            font-family: 'Courier New', monospace; 
+                            padding: 20px; 
+                            max-width: 300px; 
+                            margin: 0 auto;
+                            font-size: 12px;
+                        }
+                        .header { 
+                            text-align: center; 
+                            border-bottom: 2px dashed #000; 
+                            padding-bottom: 10px; 
+                            margin-bottom: 10px;
+                        }
+                        .title { 
+                            font-size: 16px; 
+                            font-weight: bold; 
+                            margin-bottom: 5px;
+                        }
+                        .recibo-num {
+                            font-size: 14px;
+                            font-weight: bold;
+                            margin-top: 5px;
+                        }
+                        .info-row { 
+                            display: flex; 
+                            justify-content: space-between; 
+                            margin: 5px 0;
+                            padding: 2px 0;
+                        }
+                        .label { 
+                            color: #666; 
+                        }
+                        .value { 
+                            font-weight: bold; 
+                        }
+                        .total-box {
+                            border: 2px solid #000;
+                            padding: 10px;
+                            margin: 15px 0;
+                            text-align: center;
+                        }
+                        .total-label {
+                            font-size: 10px;
+                            color: #666;
+                        }
+                        .total-amount {
+                            font-size: 20px;
+                            font-weight: bold;
+                        }
+                        .footer { 
+                            text-align: center; 
+                            border-top: 2px dashed #000; 
+                            padding-top: 10px; 
+                            margin-top: 10px;
+                            font-size: 10px;
+                            color: #666;
+                        }
+                        .thanks {
+                            margin-top: 10px;
+                            font-style: italic;
+                        }
+                        @media print {
+                            body { padding: 0; margin: 10px; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <div class="title">RECIBO DE PAGO</div>
+                        <div class="recibo-num">N° ${pagoData.num_recibo}</div>
+                    </div>
+                    
+                    <div class="info-row">
+                        <span class="label">Fecha:</span>
+                        <span class="value">${pagoData.fecha}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Cliente:</span>
+                        <span class="value">${pagoData.cliente}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Metodo:</span>
+                        <span class="value">${pagoData.metodo.toUpperCase()}</span>
+                    </div>
+                    ${pagoData.referencia ? `
+                    <div class="info-row">
+                        <span class="label">Referencia:</span>
+                        <span class="value">${pagoData.referencia}</span>
+                    </div>` : ''}
+                    
+                    <div class="total-box">
+                        <div class="total-label">MONTO PAGADO</div>
+                        <div class="total-amount">${formatCurrency(pagoData.monto)}</div>
+                    </div>
+                    
+                    ${cancelacionesHTML}
+                    
+                    <div class="footer">
+                        <div>Gracias por su pago</div>
+                        <div class="thanks">¡Su saldo ha sido actualizado!</div>
+                        <div style="margin-top: 10px; font-size: 9px;">
+                            Documento generado automaticamente<br>
+                            ${new Date().toLocaleString('es-PY')}
+                        </div>
+                    </div>
+                </body>
+                </html>`;
+
+            var iframe = document.createElement('iframe');
+            iframe.style.position = 'fixed';
+            iframe.style.width = '0';
+            iframe.style.height = '0';
+            iframe.style.border = 'none';
+            document.body.appendChild(iframe);
+            iframe.contentDocument.write(html);
+            iframe.contentDocument.close();
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+            setTimeout(function() { document.body.removeChild(iframe); }, 1000);
+        }
+
+        // Imprimir recibo desde la tabla (pagos existentes)
+        function imprimirReciboPago(data) {
+            var pagoData = {
+                num_recibo: data.recibo_id || data.movifact || '-',
+                cliente: data.cliente || '-',
+                monto: data.monto_total || data.salida || 0,
+                fecha: data.fecha || data.fecha_carga || '-',
+                metodo: data.metodo || data.metodo_pago || 'efectivo',
+                referencia: data.referencia || '-',
+                cancelaciones: data.cancelaciones || []
+            };
+            imprimirRecibo(pagoData);
+        }
+
+        // Ver detalle
+        async function verDetalle(id) {
+            document.getElementById('modalDetalle').classList.add('active');
+            const content = document.getElementById('detalleContent');
+            content.innerHTML = '<div class="loader">Cargando...</div>';
+
+            try {
+                let factura = facturasData.find(f => parseInt(f.id) === parseInt(id));
+                
+                // Si no esta en memoria, buscar en la API
+                if (!factura) {
+                    const resp = await fetch(`${API_BASE}?accion=detalle_cliente&cliecodignom=0`);
+                    const result = await resp.json();
+                    if (result.success) {
+                        factura = result.data.find(f => parseInt(f.id) === parseInt(id));
+                    }
+                }
+
+                if (factura) {
+                    const estado = factura.saldo <= 0 ? '✅ Pagado' : (factura.salida > 0 ? '🔄 Parcial' : '⏳ Pendiente');
+                    content.innerHTML = `
+                        <div class="cliente-info">
+                            <h4>${factura.cliente || 'Sin cliente'}</h4>
+                            <p><strong>Factura:</strong> ${factura.movifact || '-'}</p>
+                            <p><strong>Fecha:</strong> ${formatDate(factura.fecha_carga)}</p>
+                            <p><strong>Concepto:</strong> ${factura.concepto || '-'}</p>
+                        </div>
+                        <table>
+                            <tr><td><strong>Monto Original</strong></td><td class="currency">${formatCurrency(factura.entrada)}</td></tr>
+                            <tr><td><strong>Pagado</strong></td><td class="currency">${formatCurrency(factura.salida)}</td></tr>
+                            <tr><td><strong>Saldo Pendiente</strong></td><td class="currency">${formatCurrency(factura.saldo)}</td></tr>
+                            <tr><td><strong>Estado</strong></td><td>${estado}</td></tr>
+                            <tr><td><strong>Ultimo Pago</strong></td><td>${factura.fecha_pago ? formatDate(factura.fecha_pago) : 'N/A'}</td></tr>
+                            <tr><td><strong>Metodo</strong></td><td>${factura.metodo_pago || 'N/A'}</td></tr>
+                            <tr><td><strong>Referencia</strong></td><td>${factura.referencia || 'N/A'}</td></tr>
+                        </table>`;
+                } else {
+                    content.innerHTML = '<p>No se encontro la factura</p>';
+                }
+            } catch (error) {
+                const fn = getFunctionName();
+                logConsole('error', 'API', 'Error al cargar detalle', 'Funcion: ' + fn + '\nMensaje: ' + error.message + (error.stack ? '\nStack: ' + error.stack.split('\n').slice(0, 3).join('\n') : ''));
+                content.innerHTML = '<p>Error al cargar detalle</p>';
+            }
+        }
+
+        // Cerrar detalle
+        function cerrarDetalle() {
+            document.getElementById('modalDetalle').classList.remove('active');
+        }
+
+        // Exportar reporte
+        function toggleExportMenu() {
+            const menu = document.getElementById('exportMenu');
+            menu.classList.toggle('active');
+        }
+
+        // Cerrar menú al hacer clic fuera
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.export-dropdown')) {
+                document.getElementById('exportMenu').classList.remove('active');
+            }
+        });
+
+        // Obtener datos para exportar
+        function getExportData() {
+            if (!facturasData || facturasData.length === 0) {
+                alert('No hay datos para exportar');
+                return null;
+            }
+            return facturasData;
+        }
+
+        // Exportar a CSV
+        function exportarCSV(e) {
+            e.preventDefault();
+            const data = getExportData();
+            if (!data) return;
+
+            const headers = ['Factura', 'Fecha', 'Cliente', 'Concepto', 'Cantidad', 'Entrada', 'Pagado', 'Saldo', 'Estado'];
+            const rows = data.map(f => {
+                const estado = f.saldo <= 0 ? 'Pagado' : (f.salida > 0 ? 'Parcial' : 'Pendiente');
+                return [
+                    f.movifact || '',
+                    formatDate(f.fecha_carga),
+                    f.cliente || '',
+                    f.concepto || '',
+                    f.cantidad || 1,
+                    f.entrada || 0,
+                    f.salida || 0,
+                    f.saldo || 0,
+                    estado
+                ];
+            });
+
+            let csvContent = '\uFEFF'; // BOM para UTF-8
+            csvContent += headers.join(';') + '\n';
+            rows.forEach(row => {
+                csvContent += row.map(cell => `"${cell}"`).join(';') + '\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'reporte_credito_' + new Date().toISOString().split('T')[0] + '.csv';
+            link.click();
+            URL.revokeObjectURL(url);
+
+            document.getElementById('exportMenu').classList.remove('active');
+        }
+
+        // Exportar a Excel (XLSX)
+        function exportarExcel(e) {
+            e.preventDefault();
+            const data = getExportData();
+            if (!data) return;
+
+            // Generar XML compatible con Excel
+            let xml = '<?xml version="1.0" encoding="UTF-8"?>';
+            xml += '<?mso-application progid="Excel.Sheet"?>';
+            xml += '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
+            xml += '<Styles>';
+            xml += '<Style ss:ID="header"><Font ss:Bold="1" ss:Size="12"/><Interior ss:Color="#00216e" ss:Pattern="Solid"/><Font ss:Color="#FFFFFF"/></Style>';
+            xml += '<Style ss:ID="currency"><NumberFormat ss:Format="#,##0"/></Style>';
+            xml += '<Style ss:ID="pagado"><Interior ss:Color="#d4edda" ss:Pattern="Solid"/></Style>';
+            xml += '<Style ss:ID="pendiente"><Interior ss:Color="#fff3cd" ss:Pattern="Solid"/></Style>';
+            xml += '<Style ss:ID="parcial"><Interior ss:Color="#d1ecf1" ss:Pattern="Solid"/></Style>';
+            xml += '</Styles>';
+            xml += '<Worksheet ss:Name="Reporte Credito">';
+            xml += '<Table>';
+            
+            // Encabezados
+            xml += '<Row ss:StyleID="header">';
+            ['Factura', 'Fecha', 'Cliente', 'Concepto', 'Cantidad', 'Entrada', 'Pagado', 'Saldo', 'Estado'].forEach(h => {
+                xml += `<Cell ss:StyleID="header"><Data ss:Type="String">${h}</Data></Cell>`;
+            });
+            xml += '</Row>';
+
+            // Datos
+            data.forEach(f => {
+                const estado = f.saldo <= 0 ? 'Pagado' : (f.salida > 0 ? 'Parcial' : 'Pendiente');
+                const styleId = f.saldo <= 0 ? 'pagado' : (f.salida > 0 ? 'parcial' : 'pendiente');
+                
+                xml += `<Row>`;
+                xml += `<Cell ss:StyleID="${styleId}"><Data ss:Type="String">${f.movifact || ''}</Data></Cell>`;
+                xml += `<Cell ss:StyleID="${styleId}"><Data ss:Type="String">${formatDate(f.fecha_carga)}</Data></Cell>`;
+                xml += `<Cell ss:StyleID="${styleId}"><Data ss:Type="String">${f.cliente || ''}</Data></Cell>`;
+                xml += `<Cell ss:StyleID="${styleId}"><Data ss:Type="String">${f.concepto || ''}</Data></Cell>`;
+                xml += `<Cell ss:StyleID="${styleId}"><Data ss:Type="Number">${f.cantidad || 1}</Data></Cell>`;
+                xml += `<Cell ss:StyleID="currency"><Data ss:Type="Number">${f.entrada || 0}</Data></Cell>`;
+                xml += `<Cell ss:StyleID="currency"><Data ss:Type="Number">${f.salida || 0}</Data></Cell>`;
+                xml += `<Cell ss:StyleID="currency"><Data ss:Type="Number">${f.saldo || 0}</Data></Cell>`;
+                xml += `<Cell ss:StyleID="${styleId}"><Data ss:Type="String">${estado}</Data></Cell>`;
+                xml += `</Row>`;
+            });
+
+            xml += '</Table>';
+            xml += '</Worksheet>';
+            xml += '</Workbook>';
+
+            const blob = new Blob([xml], { type: 'application/vnd.ms-excel' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'reporte_credito_' + new Date().toISOString().split('T')[0] + '.xls';
+            link.click();
+            URL.revokeObjectURL(url);
+
+            document.getElementById('exportMenu').classList.remove('active');
+        }
+
+        // Exportar a PDF (usando el navegador)
+        function exportarPDF(e) {
+            e.preventDefault();
+            const data = getExportData();
+            if (!data) return;
+
+            // Crear ventana de impresión
+            const printWindow = window.open('', '_blank');
+            let html = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Reporte de Crédito</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        h1 { color: #00216e; font-size: 24px; margin-bottom: 10px; }
+                        .date { color: #666; font-size: 12px; margin-bottom: 20px; }
+                        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+                        th { background: #00216e; color: white; padding: 8px; text-align: left; }
+                        td { padding: 6px 8px; border-bottom: 1px solid #eee; }
+                        tr:nth-child(even) { background: #f9f9f9; }
+                        .pagado { background: #d4edda !important; }
+                        .pendiente { background: #fff3cd !important; }
+                        .parcial { background: #d1ecf1 !important; }
+                        .footer { margin-top: 20px; font-size: 10px; color: #666; text-align: center; }
+                    </style>
+                </head>
+                <body>
+                    <h1>Reporte de Crédito</h1>
+                    <div class="date">Fecha: ${new Date().toLocaleDateString('es-PY')}</div>
+                    <table>
+                        <thead>
+                            <tr>
+                            <th>Factura/RECIBO</th>
+                                <th>Fecha</th>
+                                <th>Cliente</th>
+                                <th>Concepto</th>
+                                <th>Cant.</th>
+                                <th>Entrada</th>
+                                <th>Pagado</th>
+                                <th>Saldo</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+
+            data.forEach(f => {
+                const estado = f.saldo <= 0 ? 'Pagado' : (f.salida > 0 ? 'Parcial' : 'Pendiente');
+                const cls = f.saldo <= 0 ? 'pagado' : (f.salida > 0 ? 'parcial' : 'pendiente');
+                
+                html += `
+                            <tr class="${cls}">
+                                <td>${f.movifact || '-'}</td>
+                                <td>${formatDate(f.fecha_carga)}</td>
+                                <td>${f.cliente || '-'}</td>
+                                <td>${f.concepto || '-'}</td>
+                                <td>${f.cantidad || 1}</td>
+                                <td>${formatCurrency(f.entrada)}</td>
+                                <td>${formatCurrency(f.salida)}</td>
+                                <td>${formatCurrency(f.saldo)}</td>
+                                <td>${estado}</td>
+                            </tr>`;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                    <div class="footer">Generado automáticamente - ${new Date().toLocaleString('es-PY')}</div>
+                </body>
+                </html>`;
+
+            printWindow.document.write(html);
+            printWindow.document.close();
+            printWindow.print();
+
+            document.getElementById('exportMenu').classList.remove('active');
+        }
+
+        // Inicializar
+        $(document).ready(function() {
+            cargarClientes();
+            cargarResumen();
+            cargarFacturas();
+        });
+    </script>
+</body>
+</html>

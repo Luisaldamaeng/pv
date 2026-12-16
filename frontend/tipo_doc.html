@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tipos de Documento</title>
+<link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f4f5f7;min-height:100vh;padding:10px}
+.container{max-width:900px;margin:0 auto;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.1);padding:16px}
+h1{color:#1f2937;font-size:18px;margin-bottom:12px;text-align:center}
+.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.toolbar input{flex:1;min-width:200px;padding:6px 10px;border:1.5px solid #d1d5db;border-radius:4px;font-size:12px}
+.toolbar input:focus{border-color:#0566e6;outline:none}
+.btn{padding:5px 10px;border:none;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer}
+.btn-success{background:#16a34a;color:#fff}
+.btn-success:hover{background:#138a3e}
+.btn-danger{background:#dc2626;color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-secondary{background:#6b7280;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead{background:#1f2937;position:sticky;top:0;z-index:10}
+th{padding:6px 4px;text-align:left;border-bottom:1.5px solid #d1d5db;color:#fff;font-weight:600}
+td{padding:4px;border-bottom:1px solid #e5e7eb;color:#1f2937}
+tr:hover{background:#f0f9ff}
+.table-wrap{max-height:400px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:4px}
+.editable{cursor:pointer;padding:4px 6px;border-radius:3px;border:1px solid transparent}
+.editable:hover{background:#e0f2fe;border-color:#93c5fd}
+.edit-input{width:100%;border:2px solid #0566e6;border-radius:3px;padding:3px 5px;font-size:11px;font-family:inherit;outline:none}
+.count{font-size:11px;color:#6b7280;margin-bottom:8px}
+.toast{position:fixed;bottom:20px;right:20px;background:#16a34a;color:#fff;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:600;z-index:9999;display:none;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.toast.error{background:#dc2626}
+.toast.show{display:block}
+.radio-center{text-align:center}
+.radio-center input[type="radio"]{width:16px;height:16px;cursor:pointer;accent-color:#0566e6}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Tipos de Documento</h1>
+<div class="toolbar">
+<input type="text" id="search" placeholder="Buscar por codigo, descripcion, serie...">
+<button class="btn btn-success" id="btnNuevo">+ Nuevo</button>
+<button class="btn btn-secondary" id="btnRecargar">Recargar</button>
+</div>
+<div class="count" id="count">0 registros - Doble clic para editar</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Cod</th>
+<th>Tipo</th>
+<th>Descripcion</th>
+<th>Serie</th>
+<th>Numeracion</th>
+<th>Timbrado</th>
+<th>Valido Hasta</th>
+<th>Impuesto</th>
+<th>Predeter</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var tbody=document.getElementById('tbody');
+var search=document.getElementById('search');
+var countEl=document.getElementById('count');
+var toastEl=document.getElementById('toast');
+var todos=[];
+var editando=false;
+
+function showToast(msg,err){
+    toastEl.textContent=msg;
+    toastEl.className='toast'+(err?' error':'')+' show';
+    setTimeout(function(){toastEl.className='toast';},2000);
+}
+
+function cargar(){
+    fetch('../backend/tipo_doc.php?accion=listar')
+    .then(function(r){return r.json();})
+    .then(function(data){
+        if(data.success){todos=data.data;renderizar(getCurrentList());}
+    });
+}
+
+function renderizar(lista){
+    countEl.textContent=lista.length+' registros - Doble clic para editar';
+    tbody.innerHTML='';
+    lista.forEach(function(c){
+        var tr=document.createElement('tr');
+        tr.setAttribute('data-cod',c.codigo);
+        var validohast=c.validohast||'';
+        if(validohast && validohast.indexOf('-')>0){
+            var parts=validohast.split('-');
+            validohast=parts[2]+'/'+parts[1]+'/'+parts[0];
+        }
+        tr.innerHTML=
+            '<td>'+c.codigo+'</td>'+
+            '<td class="editable" data-field="cod_t_doc">'+nc(c.cod_t_doc)+'</td>'+
+            '<td class="editable" data-field="descrip">'+nc(c.descrip)+'</td>'+
+            '<td class="editable" data-field="serie">'+nc(c.serie)+'</td>'+
+            '<td class="editable" data-field="numeracio">'+formatNum(c.numeracio)+'</td>'+
+            '<td class="editable" data-field="nrotimbrad">'+nc(c.nrotimbrad)+'</td>'+
+            '<td class="editable" data-field="validohast">'+validohast+'</td>'+
+            '<td class="editable" data-field="tax">'+c.tax+'</td>'+
+            '<td class="radio-center"><input type="radio" name="predeter" data-cod="'+c.codigo+'"'+(c.predeter==1?' checked':'')+'></td>'+
+            '<td><button class="btn btn-danger btn-del" data-cod="'+c.codigo+'">X</button></td>';
+        tbody.appendChild(tr);
+    });
+
+    var cells=tbody.querySelectorAll('.editable');
+    for(var i=0;i<cells.length;i++){
+        cells[i].addEventListener('dblclick',handleDblClick);
+    }
+
+    var dels=tbody.querySelectorAll('.btn-del');
+    for(var j=0;j<dels.length;j++){
+        dels[j].addEventListener('click',function(){eliminar(this.getAttribute('data-cod'));});
+    }
+    var radios=tbody.querySelectorAll('input[name="predeter"]');
+    for(var k=0;k<radios.length;k++){
+        radios[k].addEventListener('change',function(){seleccionarPredeter(this.getAttribute('data-cod'));});
+    }
+}
+
+function handleDblClick(){
+    if(editando)return;
+    startEdit(this);
+}
+
+function nc(v){return v||'';}
+function formatNum(v){return Number(v||0).toLocaleString('es-PY');}
+function isNumField(f){return f==='numeracio'||f==='tax';}
+
+function startEdit(td){
+    if(editando)return;
+    editando=true;
+    var field=td.getAttribute('data-field');
+    var oldText=td.textContent.trim();
+    var isNum=isNumField(field);
+
+    var input=document.createElement('input');
+    input.type=isNum?'number':'text';
+    if(field==='validohast'){
+        // Convertir DD/MM/YYYY a YYYY-MM-DD para input date
+        var parts=oldText.split('/');
+        if(parts.length===3) input.value=parts[2]+'-'+parts[1]+'-'+parts[0];
+        else input.value='';
+        input.type='date';
+    } else if(isNum){
+        input.value=oldText.replace(/\./g,'').replace(/,/g,'');
+    } else {
+        input.value=oldText;
+    }
+    input.className='edit-input';
+
+    td.textContent='';
+    td.appendChild(input);
+    input.focus();
+    input.select();
+
+    var saved=false;
+    function doSave(){
+        if(saved)return;
+        saved=true;
+        editando=false;
+        var newVal=input.value.trim();
+        var tr=td.closest('tr');
+        var cod=tr.getAttribute('data-cod');
+
+        if(field==='validohast' && newVal){
+            var d=newVal.split('-');
+            newVal=d[2]+'/'+d[1]+'/'+d[0];
+        }
+
+        if(newVal===oldText){td.textContent=oldText;return;}
+
+        // Obtener todos los valores actuales de la fila
+        var data={codigo:parseInt(cod)};
+        var cells=tr.querySelectorAll('td[data-field]');
+        cells.forEach(function(cell){
+            var f=cell.getAttribute('data-field');
+            var val=cell.textContent.trim();
+            if(f==='numeracio'||f==='tax'){
+                val=parseInt(val.replace(/\./g,'').replace(/,/g,''))||0;
+            }
+            data[f]=val;
+        });
+        // Obtener predeter del radio button
+        var radio=tr.querySelector('input[name="predeter"]');
+        data['predeter']=radio&&radio.checked?1:0;
+        // Actualizar solo el campo modificado
+        data[field]=isNum?parseInt(newVal)||0:newVal;
+
+        fetch('../backend/tipo_doc.php?accion=actualizar',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(data)
+        })
+        .then(function(r){return r.json();})
+        .then(function(resp){
+            if(resp.success){showToast('Actualizado');cargar();}
+            else{showToast(resp.message,true);td.textContent=oldText;}
+        })
+        .catch(function(){showToast('Error de conexion',true);td.textContent=oldText;});
+    }
+
+    input.addEventListener('keydown',function(e){
+        if(e.key==='Enter'){e.preventDefault();doSave();}
+        if(e.key==='Escape'){saved=true;editando=false;td.textContent=oldText;}
+    });
+    input.addEventListener('blur',function(){setTimeout(doSave,150);});
+}
+
+function getCurrentList(){
+    var q=search.value.toLowerCase();
+    if(!q)return todos;
+    return todos.filter(function(c){
+        return (nc(c.codigo).toLowerCase().indexOf(q)>=0)||
+               (nc(c.cod_t_doc).toLowerCase().indexOf(q)>=0)||
+               (nc(c.descrip).toLowerCase().indexOf(q)>=0)||
+               (nc(c.serie).toLowerCase().indexOf(q)>=0)||
+               (nc(c.nrotimbrad).toLowerCase().indexOf(q)>=0);
+    });
+}
+
+search.addEventListener('input',function(){renderizar(getCurrentList());});
+
+document.getElementById('btnNuevo').addEventListener('click',function(){
+    fetch('../backend/tipo_doc.php?accion=crear',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({cod_t_doc:'N',descrip:'Nuevo Tipo',serie:'000-000-',numeracio:0,nrotimbrad:'',nrodesde:'',nrohasta:'',validohast:'0000-00-00',tax:1,predeter:0})
+    })
+    .then(function(r){return r.json();})
+    .then(function(resp){
+        if(resp.success){showToast('Creado');cargar();}
+        else{showToast(resp.message,true);}
+    });
+});
+
+document.getElementById('btnRecargar').addEventListener('click',function(){cargar();});
+
+function seleccionarPredeter(cod){
+    fetch('../backend/tipo_doc.php?accion=predeterminar',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({codigo:parseInt(cod)})
+    })
+    .then(function(r){return r.json();})
+    .then(function(resp){
+        if(resp.success){cargar();}
+        else{showToast(resp.message,true);}
+    });
+}
+
+function eliminar(cod){
+    if(!confirm('Eliminar este tipo de documento?'))return;
+    fetch('../backend/tipo_doc.php?accion=eliminar',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({codigo:parseInt(cod)})
+    })
+    .then(function(r){return r.json();})
+    .then(function(resp){
+        if(resp.success){showToast('Eliminado');cargar();}
+        else{showToast(resp.message,true);}
+    });
+}
+
+cargar();
+</script>
+</body>
+</html>

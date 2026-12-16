@@ -1,3 +1,6 @@
 fastapi
 uvicorn
 notion-client
+playwright
+edge-tts
+imageio-ffmpeg

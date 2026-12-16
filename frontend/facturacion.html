@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facturacion</title>
+<link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="../assets/css/pago_modal.css">
+<script src="../assets/js/select-on-focus.js"></script>
+<script src="../assets/js/number_to_words.js"></script>
+<script>
+window.name = 'facturacion_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+</script>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: #f4f5f7;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 8px;
+}
+.form-container {
+    width: 100%;
+    max-width: 400px;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+/* Responsive PC */
+@media (min-width: 768px) {
+    body {
+        padding: 20px;
+    }
+    .form-container {
+        max-width: 500px;
+        padding: 15px;
+    }
+    .field-group {
+        height: 35px;
+        min-height: 35px;
+    }
+    .field-label {
+        font-size: 12px;
+        min-width: 60px;
+    }
+    .field-select, .field-input {
+        height: 28px;
+        font-size: 12px;
+    }
+    .product-row {
+        height: 32px;
+    }
+    .cant-row {
+        height: 32px;
+    }
+    .btn-add-item {
+        height: 26px;
+        padding: 0 10px;
+        font-size: 11px;
+    }
+    .table-scroll {
+        max-height: 250px;
+    }
+    .table-scroll th, .table-scroll td {
+        font-size: 12px;
+        padding: 8px 6px;
+    }
+    .total-wrap {
+        padding: 8px 15px;
+    }
+    .total-label {
+        font-size: 14px;
+    }
+    .total-value {
+        width: 180px;
+        height: 30px;
+        font-size: 14px;
+    }
+    .total-input {
+        width: 100px;
+        height: 30px;
+        font-size: 14px;
+    }
+    .btn-wrap {
+        gap: 15px;
+        margin-top: 8px;
+    }
+    .btn-enviar, .btn-print {
+        height: 42px;
+        font-size: 15px;
+    }
+    .autocomplete-list {
+        max-height: 200px;
+    }
+    .autocomplete-item {
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+}
+
+/* Header */
+.header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+    height: 28px;
+}
+.field-fecha {
+    border: 1.5px solid #4b5563;
+    border-radius: 4px;
+    padding: 1px 4px;
+    background: #fff;
+    width: 130px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+}
+
+@media (min-width: 768px) {
+    .field-fecha {
+        width: 150px;
+        height: 30px;
+    }
+    .field-fecha input {
+        font-size: 12px;
+    }
+    .title-label {
+        font-size: 22px;
+    }
+}
+.field-fecha input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 600;
+    color: #111827;
+    outline: none;
+}
+.title-label {
+    color: #0566e6;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    text-align: right;
+    flex: 1;
+}
+
+/* Indicador de cajero y turno (sesion de caja) */
+.cajero-badge {
+    display: none;
+    padding: 2px 10px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    margin-right: 8px;
+}
+.cajero-badge.show { display: inline-block; }
+.cajero-badge.ok { background: #e6f6ea; color: #004a16; }
+.cajero-badge.warn { background: #ffdad6; color: #93000a; }
+
+/* Field Groups */
+.field-group {
+    position: relative;
+    border-radius: 4px;
+    padding: 3px 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    min-height: 30px;
+}
+.field-label {
+    color: #ed0c0c;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    min-width: 52px;
+}
+.field-select, .field-input {
+    height: 24px;
+    color: #1f2937;
+    background: #ffffff;
+    font-size: 11px;
+    border: 1.5px solid #1f2937;
+    padding: 0 6px;
+    border-radius: 4px;
+    outline: none;
+}
+.field-select:focus, .field-input:focus {
+    border-color: #0566e6;
+}
+
+/* Tipo Factura */
+.field-tipofact {
+    background: #addbca;
+}
+.field-tipofact .field-select {
+    flex: 1;
+}
+
+/* Cliente */
+.field-cliente {
+    background: #8cab5f;
+    justify-content: space-between;
+}
+.field-cliente .field-select {
+    width: 160px;
+    flex: 1;
+}
+
+@media (min-width: 768px) {
+    .field-cliente .field-select {
+        width: 200px;
+    }
+}
+.check-credito {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 4px;
+}
+.check-credito input {
+    width: 15px;
+    height: 15px;
+    accent-color: #1f2937;
+    cursor: pointer;
+}
+.check-credito label {
+    font-size: 10px;
+    color: #1f2937;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/* Caja de Carga de Producto y Cantidad */
+.product-box {
+    background: #e8e1b5;
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.product-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+}
+.product-row .field-input {
+    flex: 1;
+}
+.check-recargo {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+}
+.check-recargo input {
+    width: 15px;
+    height: 15px;
+    border: 2px solid #dc3545;
+    accent-color: #dc3545;
+    cursor: pointer;
+}
+.check-recargo input:not(:checked) {
+    background-color: #fff;
+}
+.check-recargo input:checked {
+    background-color: #dc3545;
+}
+.check-recargo label {
+    font-size: 10px;
+    color: #1f2937;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.product-row .field-input.recargo-pct {
+    flex: 0 0 58px;
+    width: 58px;
+    height: 22px;
+    font-size: 11px;
+    text-align: center;
+    padding: 0 2px;
+}
+.product-row .recargo-pct:disabled {
+    background: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+}
+.autocomplete-list {
+    position: absolute;
+    top: 28px;
+    left: 58px;
+    right: 0;
+    background: #fff;
+    border: 1.5px solid #9ca3af;
+    border-radius: 4px;
+    max-height: 150px;
+    overflow-y: auto;
+    z-index: 100;
+    display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+@media (min-width: 768px) {
+    .autocomplete-list {
+        top: 32px;
+        max-height: 250px;
+    }
+}
+.autocomplete-item {
+    padding: 5px 8px;
+    cursor: pointer;
+    font-size: 11px;
+    border-bottom: 1px solid #f3f4f6;
+    color: #1f2937;
+}
+.autocomplete-item:hover, .autocomplete-item.active {
+    background: #dbeafe;
+}
+.autocomplete-item small {
+    color: #4b5563;
+    display: block;
+    margin-top: 1px;
+}
+
+/* Cantidad row */
+.cant-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 28px;
+}
+.cant-row .field-label {
+    font-size: 10px;
+    min-width: auto;
+}
+.cant-row .field-input {
+    width: 55px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 11px;
+    height: 22px;
+    padding: 0 3px;
+}
+.cant-row #precio_visible {
+    width: 70px;
+    text-align: right;
+}
+
+@media (min-width: 768px) {
+    .cant-row .field-input {
+        width: 65px;
+        font-size: 12px;
+        height: 26px;
+    }
+    .cant-row #precio_visible {
+        width: 85px;
+    }
+}
+.btn-add-item {
+    background: #1a7a3a;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 0 6px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: auto;
+    height: 22px;
+    white-space: nowrap;
+}
+.btn-add-item:hover {
+    background: #15632e;
+}
+
+/* Voz con Gemini */
+.btn-voz {
+    background: #1f2937;
+    color: #fff;
+    border: 2px solid #dc3545;
+    border-radius: 4px;
+    padding: 0 6px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    height: 22px;
+    margin-left: 4px;
+    white-space: nowrap;
+}
+.btn-voz:hover {
+    background: #374151;
+}
+.btn-voz.grabando {
+    background: #dc2626;
+    border-color: #fff;
+}
+.voz-panel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #1f2937;
+    color: #fff;
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-size: 11px;
+}
+.voz-panel[hidden] {
+    display: none;
+}
+.voz-texto {
+    flex: 1;
+    min-width: 120px;
+}
+.voz-btn {
+    border: none;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.voz-btn[hidden] {
+    display: none;
+}
+.voz-ok {
+    background: #16a34a;
+    color: #fff;
+}
+.voz-no {
+    background: #dc2626;
+    color: #fff;
+}
+
+/* Tabla */
+.table-wrap {
+    width: 100%;
+    background: #fdfdfc;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.table-scroll {
+    max-height: 180px;
+    overflow-y: auto;
+}
+.table-scroll table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+.table-scroll th {
+    background: #f3f4f6;
+    color: #e11d48;
+    font-weight: 700;
+    padding: 6px 4px;
+    text-align: center;
+    border-bottom: 1.5px solid #d1d5db;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.table-scroll td {
+    padding: 5px 4px;
+    text-align: center;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+    font-size: 11px;
+}
+.table-scroll tr:hover {
+    background: #fef9c3;
+}
+.btn-del {
+    background: #dc2626;
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+}
+.btn-del:hover {
+    background: #b91c1c;
+}
+.editable-cell {
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.editable-cell:hover {
+    background: #e0f2fe;
+}
+@media (pointer: coarse) {
+    .editable-cell {
+        padding: 8px 4px;
+        min-height: 36px;
+    }
+}
+
+/* Total */
+.total-wrap {
+    background: #e5e7eb;
+    border-radius: 6px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+.total-label {
+    color: #ed0c0c;
+    font-size: 13px;
+    font-weight: 700;
+}
+.total-value {
+    width: 150px;
+    height: 26px;
+    background: #ffffff;
+    border: 1.5px solid #000000;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+}
+.total-input {
+    width: 80px;
+    height: 26px;
+    background: #ffffff;
+    border: 1.5px solid #000000;
+    border-radius: 5px;
+    padding: 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+    text-align: right;
+    outline: none;
+}
+.total-input:focus {
+    border-color: #0033a0;
+}
+
+/* Botones */
+.btn-wrap {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+}
+.btn-enviar, .btn-print {
+    flex: 1;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #ffffff;
+    transition: background-color 0.15s ease;
+}
+.btn-enviar {
+    background: #1a7a3a;
+}
+.btn-enviar:hover {
+    background: #15632e;
+}
+.btn-print {
+    background: #1a7a3a;
+}
+.btn-print:hover {
+    background: #15632e;
+}
+
+/* Consola de Errores */
+.console-toggle {
+    position: fixed;
+    bottom: 8px;
+    right: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #1f2937;
+    color: #fff;
+    border: 2px solid #dc2626;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+@media (min-width: 768px) {
+    .console-toggle {
+        bottom: 20px;
+        right: 20px;
+        width: 42px;
+        height: 42px;
+        font-size: 18px;
+    }
+    .console-panel {
+        bottom: 70px;
+        right: 20px;
+        width: 500px;
+        max-height: 350px;
+    }
+}
+.console-toggle .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.console-panel {
+    position: fixed;
+    bottom: 50px;
+    right: 8px;
+    width: 420px;
+    max-height: 300px;
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    display: none;
+    z-index: 9998;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    font-family: 'Courier New', monospace;
+}
+.console-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: #1f2937;
+    border-bottom: 1px solid #374151;
+}
+.console-header span {
+    color: #f87171;
+    font-size: 11px;
+    font-weight: 700;
+}
+.console-header button {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    font-size: 14px;
+}
+.console-body {
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 6px;
+}
+.console-entry {
+    padding: 4px 6px;
+    border-bottom: 1px solid #1f2937;
+    font-size: 10px;
+    line-height: 1.4;
+}
+.console-entry.error { color: #f87171; }
+.console-entry.warn { color: #fbbf24; }
+.console-entry.info { color: #60a5fa; }
+.console-entry .time { color: #6b7280; margin-right: 6px; }
+.console-entry .source { color: #a78bfa; }
+.console-entry .msg { color: #e5e7eb; }
+.console-entry .detail { color: #6b7280; font-size: 9px; margin-top: 2px; word-break: break-all; }
+.console-clear {
+    background: none;
+    border: 1px solid #374151;
+    color: #9ca3af;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 10px;
+}
+.console-clear:hover { background: #374151; color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="form-container">
+
+    <!-- Encabezado: Fecha y Titulo -->
+    <div class="header-row">
+        <div class="field-fecha">
+            <!-- Origen: Fecha actual (CURDATE) -> Guarda en: head_fact.FECHA -->
+            <input type="date" id="fecha">
+        </div>
+        <span class="cajero-badge" id="cajeroBadge" title="Cajero y turno activos de la sesion de caja"></span>
+        <div class="title-label">facturacion</div>
+    </div>
+
+    <!-- Fila Tipo Factura -->
+    <!-- Origen de datos: Tabla tipo_doc (codigo, descrip, serie, numeracio) -> Guarda en: head_fact.TIPO -->
+    <div class="field-group field-tipofact">
+        <label class="field-label" for="tipo_fact">tipo fact</label>
+        <select id="tipo_fact" class="field-select">
+            <option value="">Seleccionar</option>
+        </select>
+    </div>
+
+    <!-- Fila Cliente y A Credito -->
+    <!-- Origen de datos: Tabla clientes (codigo, NOMBRE, APELLIDO, NOM_EMPRE) -> Guarda en: head_fact.CLIENTE -->
+    <div class="field-group field-cliente">
+        <label class="field-label" for="cliente">cliente</label>
+        <select id="cliente" class="field-select">
+            <option value="">Seleccionar</option>
+        </select>
+        <div class="check-credito">
+            <!-- Origen/Destino: Condiciona registro en tabla libreta si esta marcado -->
+            <input type="checkbox" id="a_credito">
+            <label for="a_credito">a credito</label>
+        </div>
+    </div>
+
+    <!-- Bloque Carga de Productos: Producto y Cantidad -->
+    <div class="product-box">
+        <!-- Fila Producto -->
+        <!-- Origen de datos: Tabla producto (CODIGOPROD, NOMBRE, PRECIO1, EXISTENCIA, CODBAR) -> Guarda en: detalle.producto, detalle.nombre -->
+        <div class="product-row">
+            <label class="field-label" for="producto_search">producto</label>
+            <input type="text" id="producto_search" class="field-input" placeholder="Buscar por codigo o nombre..." autocomplete="off">
+            <div id="producto_list" class="autocomplete-list"></div>
+            <input type="hidden" id="producto_id">
+            <input type="hidden" id="producto_nombre">
+            <input type="hidden" id="producto_precio">
+            <input type="hidden" id="producto_existencia">
+            <div class="check-recargo">
+                <input type="checkbox" id="recargo_activo">
+                <label for="recargo_activo">recargo</label>
+            </div>
+            <input type="number" id="recargo_pct" class="field-input recargo-pct" min="0" step="0.01" placeholder="%" disabled>
+        </div>
+
+        <!-- Fila Cantidad -->
+        <!-- Origen: Entrada numerica del usuario -> Guarda en: detalle.cantidad -->
+        <div class="cant-row">
+            <label class="field-label" for="cantidad">cantidad</label>
+            <input type="number" id="cantidad" class="field-input" min="1" value="1">
+            <label class="field-label" for="precio_visible">PRECIO</label>
+            <input type="number" id="precio_visible" class="field-input" min="0" step="0.01" value="0">
+            <button type="button" class="btn-add-item" id="btn_add_item">+ Agregar</button>
+            <button type="button" class="btn-voz" id="btn_voz" title="Agregar producto por voz">VOZ</button>
+        </div>
+
+        <!-- Panel de voz: transcripcion y confirmacion antes de cargar -->
+        <div class="voz-panel" id="voz_panel" hidden>
+            <span class="voz-texto" id="voz_texto"></span>
+            <button type="button" class="voz-btn voz-ok" id="voz_ok" hidden>Cargar</button>
+            <button type="button" class="voz-btn voz-no" id="voz_cancel" hidden>Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Grilla de Detalle de Factura -->
+    <!-- Origen de datos en grilla: Items agregados desde tabla producto -> Guarda en: tabla detalle -->
+    <div class="table-wrap">
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>codprod</th>
+                        <th>cant</th>
+                        <th>nombre</th>
+                        <th>precio</th>
+                        <th>total</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="detalle_body">
+                    <!-- Filas dinamicas de productos agregados -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Total General -->
+    <!-- Origen de datos: Suma calculada de items -> Guarda en: head_fact.TOTAL -->
+    <div class="total-wrap">
+        <label class="total-label">total</label>
+        <div class="total-value" id="total_display">0</div>
+        <label class="total-label">Pago</label>
+        <input type="text" class="total-input pago-input" id="pago_input" placeholder="0">
+        <label class="total-label">vuelto</label>
+        <div class="total-value" id="vuelto_display">0</div>
+    </div>
+
+    <!-- Botones de Accion -->
+    <div class="btn-wrap">
+        <button type="button" class="btn-enviar" id="btn_enviar">enviar</button>
+        <button type="button" class="btn-print" id="btn_print">print</button>
+    </div>
+
+</div>
+
+<!-- Modal de Pago v2 -->
+<div class="pago-overlay" id="pago_overlay">
+    <div class="pago-card">
+        <div class="pago-loading" id="pago_loading"><div class="pago-spinner"></div></div>
+
+        <div class="pago-header">
+            <h2 class="pago-header-title">Pago</h2>
+            <button class="pago-header-close" id="pago_btn_cerrar" type="button">&times;</button>
+        </div>
+
+        <!-- Resumen -->
+        <div class="pago-resumen">
+            <div class="pago-resumen-row">
+                <span class="pago-resumen-label">Boleta</span>
+                <span class="pago-resumen-value" id="pago_resumen_boleta">-</span>
+            </div>
+            <div class="pago-resumen-row">
+                <span class="pago-resumen-label">Cliente</span>
+                <span class="pago-resumen-value" id="pago_resumen_cliente">-</span>
+            </div>
+            <div class="pago-resumen-row pago-resumen-total">
+                <span class="pago-resumen-label">Total</span>
+                <span class="pago-resumen-value" id="pago_resumen_total">0</span>
+            </div>
+        </div>
+
+        <!-- Pendiente / Vuelto -->
+        <div class="pago-balance">
+            <div class="pago-balance-box deuda">
+                <div class="pago-balance-label">Pendiente</div>
+                <div class="pago-balance-value" id="pago_pendiente_value">0</div>
+            </div>
+            <div class="pago-balance-box vuelto" id="pago_vuelto_box" style="display:none">
+                <div class="pago-balance-label">Vuelto</div>
+                <div class="pago-balance-value" id="pago_vuelto_value">0</div>
+            </div>
+        </div>
+
+        <!-- Lista de pagos -->
+        <div class="pago-list">
+            <div class="pago-list-header">
+                <span class="pago-list-title">Pagos</span>
+                <button type="button" class="pago-btn-add" id="pago_btn_add">+ Agregar</button>
+            </div>
+            <div id="pago_list"></div>
+        </div>
+
+        <!-- Botones -->
+        <div class="pago-actions">
+            <button type="button" class="pago-btn pago-btn-cancelar" id="pago_btn_cancelar">Cancelar</button>
+            <button type="button" class="pago-btn pago-btn-confirmar" id="pago_btn_confirmar" disabled>Confirmar</button>
+        </div>
+    </div>
+</div>
+<!-- Fin Modal de Pago -->
+
+<!-- Consola de Errores -->
+<button class="console-toggle" id="console_toggle" title="Consola de errores">
+    <span style="font-family:monospace;font-weight:bold">!</span>
+    <div class="badge" id="console_badge">0</div>
+</button>
+<div class="console-panel" id="console_panel">
+    <div class="console-header">
+        <span>ERROR LOG</span>
+        <div>
+            <button class="console-clear" id="console_copy">Copiar</button>
+            <button class="console-clear" id="console_clear">Limpiar</button>
+        </div>
+    </div>
+    <div class="console-body" id="console_body"></div>
+</div>
+
+<script src="../assets/js/pago_modal.js"></script>
+<script>
+(function() {
+    // === CONSOLA DE ERRORES ===
+    const consoleBody = document.getElementById('console_body');
+    const consolePanel = document.getElementById('console_panel');
+    const consoleToggle = document.getElementById('console_toggle');
+    const consoleBadge = document.getElementById('console_badge');
+    const consoleClear = document.getElementById('console_clear');
+    const consoleCopy = document.getElementById('console_copy');
+    let errorCount = 0;
+
+    function logConsole(type, source, msg, detail) {
+        errorCount++;
+        consoleBadge.textContent = errorCount;
+        consoleBadge.style.display = 'flex';
+        const now = new Date();
+        const ts = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0') + ':' + String(now.getSeconds()).padStart(2,'0');
+        const entry = document.createElement('div');
+        entry.className = 'console-entry ' + type;
+        entry.innerHTML = '<span class="time">[' + ts + ']</span>' +
+                          '<span class="source">[' + source + ']</span> ' +
+                          '<span class="msg">' + msg + '</span>' +
+                          (detail ? '<div class="detail">' + detail + '</div>' : '');
+        consoleBody.appendChild(entry);
+        consoleBody.scrollTop = consoleBody.scrollHeight;
+    }
+
+    consoleToggle.addEventListener('click', function() {
+        const visible = consolePanel.style.display === 'block';
+        consolePanel.style.display = visible ? 'none' : 'block';
+    });
+    consoleClear.addEventListener('click', function() {
+        consoleBody.innerHTML = '';
+        errorCount = 0;
+        consoleBadge.style.display = 'none';
+    });
+    consoleCopy.addEventListener('click', function() {
+        var entries = consoleBody.querySelectorAll('.console-entry');
+        if (!entries.length) return;
+        var lines = [];
+        entries.forEach(function(e) {
+            lines.push(e.textContent.trim());
+        });
+        var text = lines.join('\n');
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+            consoleCopy.textContent = 'Copiado!';
+        } catch(e) {
+            consoleCopy.textContent = 'Error';
+        }
+        document.body.removeChild(ta);
+        setTimeout(function() { consoleCopy.textContent = 'Copiar'; }, 1500);
+    });
+
+    // Capturar errores JS globales
+    window.onerror = function(msg, url, line, col, error) {
+        logConsole('error', 'JS', msg, 'Archivo: ' + url + ' | Linea: ' + line + ':' + col + (error ? ' | Stack: ' + error.stack : ''));
+        return false;
+    };
+    window.addEventListener('unhandledrejection', function(e) {
+        logConsole('error', 'PROMISE', 'Promise rechazada sin manejar', e.reason ? e.reason.toString() : '');
+    });
+
+    // Override console.error
+    const origError = console.error;
+    console.error = function() {
+        origError.apply(console, arguments);
+        logConsole('error', 'CONSOLE', Array.from(arguments).join(' '), '');
+    };
+
+    // Interceptar fetch para capturar errores de red (404, conexion)
+    const origFetch = window.fetch;
+    window.fetch = function() {
+        return origFetch.apply(this, arguments).catch(function(err) {
+            logConsole('error', 'FETCH', 'Error de conexion: ' + err.message, 'URL: ' + arguments[0]);
+            throw err;
+        });
+    };
+
+    // Interceptar XMLHttpRequest para capturar errores 404
+    const origXHROpen = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function() {
+        this.addEventListener('error', function() {
+            logConsole('error', 'XHR', 'Error de conexion', 'URL: ' + arguments[1]);
+        });
+        this.addEventListener('load', function() {
+            if (this.status === 404) {
+                logConsole('error', 'XHR', 'Pagina no encontrada (404)', 'URL: ' + arguments[1]);
+            }
+        });
+        return origXHROpen.apply(this, arguments);
+    };
+
+    // === CODIGO ORIGINAL ===
+    const fecha = document.getElementById('fecha');
+    const tipoFact = document.getElementById('tipo_fact');
+    const cliente = document.getElementById('cliente');
+    const aCredito = document.getElementById('a_credito');
+    const prodSearch = document.getElementById('producto_search');
+    const prodList = document.getElementById('producto_list');
+    const prodId = document.getElementById('producto_id');
+    const prodNombre = document.getElementById('producto_nombre');
+    const prodPrecio = document.getElementById('producto_precio');
+    const prodExist = document.getElementById('producto_existencia');
+    const cantidad = document.getElementById('cantidad');
+    const precioVisible = document.getElementById('precio_visible');
+    const btnAddItem = document.getElementById('btn_add_item');
+    const detalleBody = document.getElementById('detalle_body');
+    const totalDisplay = document.getElementById('total_display');
+    const pagoInput = document.getElementById('pago_input');
+    const vueltoDisplay = document.getElementById('vuelto_display');
+    const btnEnviar = document.getElementById('btn_enviar');
+    const btnPrint = document.getElementById('btn_print');
+    const recargoActivo = document.getElementById('recargo_activo');
+    const recargoPct = document.getElementById('recargo_pct');
+    let precioBaseRecargo = 0;
+
+    let items = [];
+    let searchTimeout = null;
+    let lastMovifact = null;
+    let clientesMap = {};
+
+    // Formato numerico espanol: 1.000,50
+    function formatNumber(num) {
+        return Number(num).toLocaleString('es-PY');
+    }
+
+    function formatTotal(num) {
+        return Math.round(Number(num) || 0).toLocaleString('es-PY', { maximumFractionDigits: 0 });
+    }
+
+    // Calcular vuelto
+    function calcularVuelto() {
+        const totalText = totalDisplay.textContent.replace(/\./g, '').replace(/,/g, '.');
+        const total = parseFloat(totalText) || 0;
+        const pagoText = pagoInput.value.replace(/\./g, '').replace(/,/g, '.');
+        const pago = parseFloat(pagoText) || 0;
+        const vuelto = pago - total;
+        vueltoDisplay.textContent = vuelto > 0 ? formatNumber(vuelto) : '0';
+    }
+
+    // Formatear pago con separador de miles
+    pagoInput.addEventListener('input', function(e) {
+        let val = this.value.replace(/[^0-9]/g, '');
+        if (val) {
+            this.value = parseInt(val).toLocaleString('es-PY');
+        }
+        calcularVuelto();
+    });
+
+    // Inicializar fecha actual (CURDATE)
+    const today = new Date();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    fecha.value = today.getFullYear() + '-' + mm + '-' + dd;
+
+    // Indicador de cajero y turno (sesion de caja) en el encabezado
+    function cargarCajeroTurno() {
+        const badge = document.getElementById('cajeroBadge');
+        fetch('../backend/caja_api.php?accion=predeterminado')
+            .then(r => r.json())
+            .then(data => {
+                if (data.success && data.caja_abierta && data.sesion_abierta) {
+                    const s = data.sesion_abierta;
+                    const nombre = s.nombre || 'Cajero';
+                    const turno = s.id ? ' - Turno #' + s.id : '';
+                    badge.textContent = 'Cajero: ' + nombre + turno;
+                    badge.className = 'cajero-badge show ' + (data.es_mia ? 'ok' : 'warn');
+                    badge.title = data.es_mia
+                        ? 'Sesion de caja activa a su nombre. Las facturas se atribuyen a este cajero.'
+                        : 'Hay una sesion abierta, pero pertenece a otro cajero.';
+                } else {
+                    const cajero = (data.success && data.cajero) ? data.cajero.nombre : null;
+                    badge.textContent = cajero
+                        ? 'Cajero: ' + cajero + ' - Sin turno abierto'
+                        : 'Sin cajero identificado';
+                    badge.className = 'cajero-badge show warn';
+                    badge.title = 'Abra caja desde el menu (Caja) para poder facturar.';
+                }
+            })
+            .catch(() => {
+                badge.textContent = 'Caja: sin conexion';
+                badge.className = 'cajero-badge show warn';
+                badge.title = 'No se pudo consultar el estado de la caja.';
+            });
+    }
+    cargarCajeroTurno();
+
+    // Cargar opciones de tipo de factura desde tabla tipo_doc
+    fetch('../backend/obtener_tipo_doc.php')
+        .then(r => r.json())
+        .then(data => {
+            tipoFact.innerHTML = '';
+            if (data.todos && data.todos.length > 0) {
+                data.todos.forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.codigo;
+                    opt.textContent = t.descrip;
+                    if (data.predeterminado && t.codigo === data.predeterminado.codigo) {
+                        opt.selected = true;
+                    }
+                    tipoFact.appendChild(opt);
+                });
+            } else if (data.predeterminado) {
+                const opt = document.createElement('option');
+                opt.value = data.predeterminado.codigo;
+                opt.textContent = data.predeterminado.descrip;
+                opt.selected = true;
+                tipoFact.appendChild(opt);
+            }
+        })
+        .catch(err => { logConsole('error', 'API tipo_doc', 'Error al cargar tipos de documento', err.message); });
+
+    // Cargar opciones de cliente desde tabla clientes (con polling)
+    let clientesHash = '';
+    let clientesPolling = null;
+    let clientesPendiente = false;
+
+    function pintarClientes(lista) {
+        const seleccionado = cliente.value;
+        clientesHash = JSON.stringify(lista);
+        clientesPendiente = false;
+        cliente.innerHTML = '<option value="">Seleccionar</option>';
+        clientesMap = {};
+        lista.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.codigo;
+            opt.textContent = c.nombre;
+            cliente.appendChild(opt);
+            clientesMap[c.codigo] = { nombre: c.nombre, telefono: c.telefono || '' };
+        });
+        if (seleccionado && clientesMap[seleccionado]) cliente.value = seleccionado;
+    }
+
+    function cargarClientes(silencioso) {
+        return fetch('../backend/buscar_cliente_factura.php?q=', { cache: 'no-store' })
+            .then(r => r.json())
+            .then(data => {
+                const lista = data || [];
+                const newHash = JSON.stringify(lista);
+                if (newHash === clientesHash) {
+                    clientesPendiente = false;
+                    return;
+                }
+                // Si el usuario tiene el select enfocado, no se reconstruye ahora:
+                // se deja pendiente y se aplica en cuanto sale del campo
+                if (document.activeElement === cliente) {
+                    clientesPendiente = true;
+                    return;
+                }
+                pintarClientes(lista);
+            })
+            .catch(err => {
+                if (!silencioso) logConsole('error', 'API clientes', 'Error al cargar clientes', err.message);
+            });
+    }
+
+    function iniciarPollingClientes() {
+        if (clientesPolling) clearInterval(clientesPolling);
+        clientesPolling = setInterval(() => {
+            if (document.hidden) return;
+            cargarClientes(true);
+        }, 3000);
+    }
+
+    // Aplicar cambios pendientes en cuanto el usuario deja el select
+    cliente.addEventListener('focusout', function() {
+        if (!clientesPendiente) return;
+        setTimeout(() => cargarClientes(true), 0);
+    });
+
+    // Refrescar apenas se vuelve a la pestana
+    document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) cargarClientes(true);
+    });
+
+    cargarClientes();
+    iniciarPollingClientes();
+
+    // Buscador autocompletado de productos desde tabla producto (con polling)
+    let productosHash = '';
+    let productosPolling = null;
+
+    function renderProductos(lista) {
+        const activo = prodList.querySelector('.autocomplete-item.active');
+        const activoId = activo ? activo.getAttribute('data-id') : null;
+        prodList.innerHTML = '';
+        if (!lista || lista.length === 0) {
+            prodList.innerHTML = '<div class="autocomplete-item text-muted" style="cursor:default">No se encuentra</div>';
+            prodList.style.display = 'block';
+            return;
+        }
+        lista.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'autocomplete-item';
+            div.setAttribute('data-id', p.id);
+            div.innerHTML = '<b>' + p.id + '</b> - ' + p.NOMBRE + '<small>Precio: $' + formatNumber(p.PRECIO1) + ' | Stock: ' + p.EXISTENCIA + '</small>';
+            div.addEventListener('click', function() {
+                seleccionarProducto(p);
+            });
+            prodList.appendChild(div);
+        });
+        prodList.style.display = 'block';
+        if (activoId) {
+            const nuevo = prodList.querySelector('.autocomplete-item[data-id="' + activoId + '"]');
+            if (nuevo) nuevo.classList.add('active');
+        }
+    }
+
+    function buscarProductos(q, silencioso) {
+        return fetch('../backend/buscar_producto_factura.php?q=' + encodeURIComponent(q), { cache: 'no-store' })
+            .then(r => r.json())
+            .then(data => {
+                if (q !== prodSearch.value.trim()) return; // respuesta de una busqueda vieja
+                const lista = data || [];
+                const newHash = q + '|' + JSON.stringify(lista);
+                if (newHash === productosHash) return; // sin cambios, no tocar la lista
+                productosHash = newHash;
+                renderProductos(lista);
+            })
+            .catch(err => {
+                if (!silencioso) logConsole('error', 'API producto', 'Error al buscar producto', 'Query: ' + q + ' | ' + err.message);
+            });
+    }
+
+    function iniciarPollingProductos() {
+        if (productosPolling) clearInterval(productosPolling);
+        productosPolling = setInterval(() => {
+            if (document.hidden) return;
+            if (prodList.style.display === 'none') return;
+            if (document.activeElement !== prodSearch) return;
+            const q = prodSearch.value.trim();
+            if (q.length < 1) return;
+            buscarProductos(q, true);
+        }, 3000);
+    }
+
+    prodSearch.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const q = this.value.trim();
+        if (q.length < 1) {
+            productosHash = '';
+            prodList.style.display = 'none';
+            return;
+        }
+        searchTimeout = setTimeout(function() {
+            buscarProductos(q);
+        }, 300);
+    });
+
+    iniciarPollingProductos();
+
+    function seleccionarProducto(p) {
+        prodSearch.value = p.NOMBRE;
+        prodId.value = p.id;
+        prodNombre.value = p.NOMBRE;
+        prodPrecio.value = p.PRECIO1;
+        prodExist.value = p.EXISTENCIA;
+        precioVisible.value = p.PRECIO1;
+        precioBaseRecargo = Number(p.PRECIO1) || 0;
+        aplicarRecargoVista();
+        prodList.style.display = 'none';
+        precioVisible.focus();
+        precioVisible.select();
+    }
+
+    // Navegacion con teclado en autocompletado
+    prodSearch.addEventListener('keydown', function(e) {
+        const listItems = prodList.querySelectorAll('.autocomplete-item');
+        if (listItems.length === 0 || prodList.style.display === 'none') return;
+        
+        let idx = -1;
+        listItems.forEach((it, i) => {
+            if (it.classList.contains('active')) idx = i;
+        });
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            listItems.forEach(it => it.classList.remove('active'));
+            idx = idx < listItems.length - 1 ? idx + 1 : 0;
+            listItems[idx].classList.add('active');
+            listItems[idx].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            listItems.forEach(it => it.classList.remove('active'));
+            idx = idx > 0 ? idx - 1 : listItems.length - 1;
+            listItems[idx].classList.add('active');
+            listItems[idx].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (idx >= 0) {
+                listItems[idx].click();
+            } else if (listItems.length > 0) {
+                listItems[0].click();
+            }
+        }
+    });
+
+    // Cerrar autocompletado al hacer clic afuera
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.product-row')) {
+            prodList.style.display = 'none';
+        }
+    });
+
+    // Agregar con boton o tecla Enter en cantidad/precio
+    // Recargo porcentual sobre el precio (checkbox + porcentaje)
+    // Al ingresar el porcentaje, el precio visible se actualiza automaticamente
+    function pctRecargo() {
+        const v = parseFloat(String(recargoPct.value).replace(',', '.'));
+        return (isNaN(v) || v < 0) ? null : v;
+    }
+
+    function aplicarRecargoVista() {
+        if (!recargoActivo.checked) return;
+        const pct = pctRecargo();
+        precioVisible.value = (pct === null)
+            ? precioBaseRecargo
+            : Math.round(precioBaseRecargo * (1 + pct / 100) * 100) / 100;
+    }
+
+    recargoActivo.addEventListener('change', function() {
+        recargoPct.disabled = !this.checked;
+        if (this.checked) {
+            precioBaseRecargo = Number(precioVisible.value) || 0;
+            aplicarRecargoVista();
+            recargoPct.focus();
+        } else {
+            // Se conserva el porcentaje escrito; solo se restaura el precio base
+            precioVisible.value = precioBaseRecargo;
+        }
+    });
+    recargoPct.addEventListener('input', aplicarRecargoVista);
+    precioVisible.addEventListener('input', function() {
+        precioBaseRecargo = Number(this.value) || 0;
+    });
+    recargoPct.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            agregarItem();
+        }
+    });
+
+    // === VOZ CON GEMINI: carga de items por orden de voz ===
+    const btnVoz = document.getElementById('btn_voz');
+    const vozPanel = document.getElementById('voz_panel');
+    const vozTexto = document.getElementById('voz_texto');
+    const vozOk = document.getElementById('voz_ok');
+    const vozCancel = document.getElementById('voz_cancel');
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let vozGrabando = false;
+    let comandoVoz = null;
+
+    function vozMostrar(msg, conBotones) {
+        vozTexto.textContent = msg;
+        vozOk.hidden = !conBotones;
+        vozCancel.hidden = !conBotones;
+        vozPanel.hidden = false;
+    }
+
+    function vozOcultar() {
+        vozPanel.hidden = true;
+        comandoVoz = null;
+    }
+
+    btnVoz.addEventListener('click', function() {
+        if (vozGrabando) {
+            if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+            return;
+        }
+        if (!window.isSecureContext) {
+            vozMostrar('El microfono solo funciona en conexiones seguras (https o localhost). Usa la URL del tunel https://... o abre la pagina desde la misma PC con http://localhost/PV/frontend/facturacion.html', false);
+            return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+            vozMostrar('Tu navegador no soporta grabacion de audio (usar Chrome o Edge).', false);
+            return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true })
+            .then(function(stream) {
+                audioChunks = [];
+                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.ondataavailable = function(e) {
+                    if (e.data.size > 0) audioChunks.push(e.data);
+                };
+                mediaRecorder.onstop = function() {
+                    stream.getTracks().forEach(function(t) { t.stop(); });
+                    vozGrabando = false;
+                    btnVoz.classList.remove('grabando');
+                    vozEnviar(new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' }));
+                };
+                mediaRecorder.start();
+                vozGrabando = true;
+                btnVoz.classList.add('grabando');
+                vozMostrar('Grabando... presiona VOZ para terminar (maximo 15 s)', false);
+                setTimeout(function() {
+                    if (vozGrabando && mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+                }, 15000);
+            })
+            .catch(function(err) {
+                vozMostrar('No se pudo usar el microfono: ' + err.message, false);
+            });
+    });
+
+    function vozEnviar(blob) {
+        vozMostrar('Entendiendo con Gemini...', false);
+        const reader = new FileReader();
+        reader.onloadend = function() {
+            const base64 = String(reader.result).split(',')[1] || '';
+            fetch('../backend/voz_gemini.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ audio: base64, mime: blob.type || 'audio/webm' })
+            })
+                .then(function(r) { return r.json(); })
+                .then(function(resp) {
+                    if (!resp.ok) {
+                        vozMostrar('Error: ' + (resp.error || 'no se pudo procesar el audio'), false);
+                        return;
+                    }
+                    comandoVoz = resp.comando;
+                    const c = resp.comando;
+                    if (c.accion === 'total') {
+                        vozMostrar('Total de la factura: Gs. ' + totalDisplay.textContent, false);
+                        return;
+                    }
+                    if (c.accion === 'cliente') {
+                        const cliDesc = c.cliente || c.cliente_codigo;
+                        vozMostrar((resp.texto || 'Cliente: ' + cliDesc) + ' | Cliente: ' + cliDesc, true);
+                        return;
+                    }
+                    if (c.accion !== 'agregar') {
+                        vozMostrar(resp.texto || 'No entendi el pedido. Intenta de nuevo.', false);
+                        return;
+                    }
+                    const desc = (c.codigo || c.producto || 'producto') + ' x ' + c.cantidad
+                        + (c.precio ? ' a Gs. ' + c.precio : '');
+                    const cliAgregado = (c.cliente || c.cliente_codigo) ? ' | cliente: ' + (c.cliente || c.cliente_codigo) : '';
+                    vozMostrar((resp.texto || desc) + ' | ' + desc + cliAgregado, true);
+                })
+                .catch(function(err) {
+                    vozMostrar('Error de conexion: ' + err.message, false);
+                });
+        };
+        reader.readAsDataURL(blob);
+    }
+
+    // Asigna el cliente al select de facturacion (usa el codigo si viene en el comando)
+    function vozAsignarCliente(c, cb) {
+        const cod = (c.cliente_codigo || '').trim();
+        const nombre = (c.cliente || '').trim();
+
+        function poner(codigo, nombreOpc) {
+            if (!cliente.querySelector('option[value="' + codigo + '"]')) {
+                const opt = document.createElement('option');
+                opt.value = codigo;
+                opt.textContent = nombreOpc || codigo;
+                cliente.appendChild(opt);
+                clientesMap[codigo] = { nombre: nombreOpc || '', telefono: '' };
+            }
+            cliente.value = codigo;
+            cb(cliente.value === codigo, nombreOpc || codigo);
+        }
+
+        if (cod) {
+            poner(cod, nombre);
+            return;
+        }
+        if (!nombre) {
+            cb(false, '');
+            return;
+        }
+        fetch('../backend/buscar_cliente_factura.php?q=' + encodeURIComponent(nombre))
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data && data.length) {
+                    poner(String(data[0].codigo), data[0].nombre);
+                    return;
+                }
+                // Ultimo recurso: buscar por la primera palabra del nombre
+                return fetch('../backend/buscar_cliente_factura.php?q=' + encodeURIComponent(nombre.split(' ')[0]))
+                    .then(function(r2) { return r2.json(); })
+                    .then(function(d2) {
+                        if (d2 && d2.length) {
+                            poner(String(d2[0].codigo), d2[0].nombre);
+                        } else {
+                            cb(false, nombre);
+                        }
+                    });
+            })
+            .catch(function() { cb(false, nombre); });
+    }
+
+    vozOk.addEventListener('click', function() {
+        const c = comandoVoz;
+        if (!c) {
+            vozOcultar();
+            return;
+        }
+
+        // Solo asignar cliente
+        if (c.accion === 'cliente') {
+            vozAsignarCliente(c, function(ok, nombre) {
+                if (!ok) {
+                    vozMostrar('No encontre el cliente "' + (c.cliente || c.cliente_codigo) + '".', false);
+                    comandoVoz = null;
+                    return;
+                }
+                vozMostrar('Cliente asignado: ' + nombre, false);
+                setTimeout(vozOcultar, 2500);
+            });
+            return;
+        }
+
+        if (c.accion !== 'agregar') {
+            vozOcultar();
+            return;
+        }
+
+        const q = c.codigo || c.producto;
+        const cantVoz = Math.max(1, parseInt(c.cantidad, 10) || 1);
+        const precioVoz = Number(c.precio) || 0;
+        if (!q) {
+            vozOcultar();
+            return;
+        }
+
+        function cargarProducto() {
+            fetch('../backend/buscar_producto_factura.php?q=' + encodeURIComponent(q))
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (!data || data.length === 0) {
+                        vozMostrar('No encontre "' + q + '". Buscalo en el campo producto.', false);
+                        comandoVoz = null;
+                        return;
+                    }
+                    seleccionarProducto(data[0]);
+                    if (precioVoz > 0) {
+                        precioBaseRecargo = precioVoz;
+                        precioVisible.value = precioVoz;
+                        aplicarRecargoVista();
+                    }
+                    cantidad.value = cantVoz;
+                    agregarItem();
+                    vozOcultar();
+                })
+                .catch(function(err) {
+                    vozMostrar('Error: ' + err.message, false);
+                });
+        }
+
+        // Cliente mencionado junto con productos: primero el cliente, despues el item
+        if (c.cliente || c.cliente_codigo) {
+            vozAsignarCliente(c, function(ok, nombre) {
+                if (!ok) {
+                    vozMostrar('No encontre el cliente "' + (c.cliente || c.cliente_codigo) + '". Corregilo y vuelve a intentar.', false);
+                    comandoVoz = null;
+                    return;
+                }
+                cargarProducto();
+            });
+        } else {
+            cargarProducto();
+        }
+    });
+
+    vozCancel.addEventListener('click', vozOcultar);
+
+    btnAddItem.addEventListener('click', agregarItem);
+    cantidad.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            agregarItem();
+        }
+    });
+    precioVisible.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            agregarItem();
+        }
+    });
+
+    function agregarItem() {
+        const pid = prodId.value;
+        const pname = prodNombre.value;
+        const pprice = precioVisible.value;
+        const cant = parseFloat(cantidad.value);
+
+        if (!pid) {
+            alert('Seleccione un producto valido');
+            prodSearch.focus();
+            return;
+        }
+        if (!pprice || Number(pprice) <= 0) {
+            alert('El precio del producto debe ser mayor a cero');
+            precioVisible.focus();
+            return;
+        }
+        if (!cant || cant <= 0) {
+            alert('La cantidad debe ser mayor a cero');
+            cantidad.focus();
+            return;
+        }
+
+        // El precio visible ya incluye el recargo si el checkbox esta activado
+        const precioFinal = Number(pprice);
+        if (recargoActivo.checked && pctRecargo() === null) {
+            alert('Ingrese un porcentaje de recargo valido');
+            recargoPct.focus();
+            return;
+        }
+
+        const total = Math.round(cant * precioFinal);
+        items.push({
+            codprod: pid,
+            cant: cant,
+            nombre: pname,
+            precio: precioFinal,
+            total: total
+        });
+
+        renderTable();
+
+        // Limpiar campos de producto
+        prodSearch.value = '';
+        prodId.value = '';
+        prodNombre.value = '';
+        prodPrecio.value = '';
+        prodExist.value = '';
+        precioVisible.value = 0;
+        cantidad.value = 1;
+        precioBaseRecargo = 0;
+        // El recargo permanece activo para los siguientes items
+        // hasta que el usuario lo desmarque manualmente
+        prodSearch.focus();
+    }
+
+    let editandoCelda = false;
+
+    function renderTable() {
+        if (editandoCelda) return;
+        detalleBody.innerHTML = '';
+        let totalGeneral = 0;
+
+        items.forEach(function(it, idx) {
+            it.total = Math.round(Number(it.total) || 0);
+            totalGeneral += it.total;
+            const cant = it.cant % 1 === 0 ? Math.floor(it.cant) : it.cant;
+            const tr = document.createElement('tr');
+            tr.dataset.idx = idx;
+            tr.innerHTML = '<td class="editable-cell" data-field="codprod" data-idx="' + idx + '">' + it.codprod + '</td>' +
+                           '<td class="editable-cell" data-field="cant" data-idx="' + idx + '">' + cant + '</td>' +
+                           '<td class="editable-cell" data-field="nombre" data-idx="' + idx + '" style="text-align:left;padding-left:6px;">' + it.nombre + '</td>' +
+                           '<td class="editable-cell" data-field="precio" data-idx="' + idx + '">' + formatNumber(it.precio) + '</td>' +
+                           '<td>' + formatTotal(it.total) + '</td>' +
+                           '<td><button type="button" class="btn-del" data-idx="' + idx + '" title="Eliminar">X</button></td>';
+            detalleBody.appendChild(tr);
+        });
+
+        totalDisplay.textContent = formatTotal(totalGeneral);
+        calcularVuelto();
+
+        detalleBody.querySelectorAll('.btn-del').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                items.splice(parseInt(this.dataset.idx), 1);
+                renderTable();
+            });
+        });
+
+        detalleBody.querySelectorAll('.editable-cell').forEach(function(td) {
+            td.addEventListener('dblclick', function() { startEditDetalle(this); });
+            td.addEventListener('touchend', function(e) {
+                var now = Date.now();
+                if (td.lastTap && (now - td.lastTap) < 300) {
+                    e.preventDefault();
+                    startEditDetalle(this);
+                }
+                td.lastTap = now;
+            });
+        });
+    }
+
+    function startEditDetalle(td) {
+        if (editandoCelda) return;
+        editandoCelda = true;
+        const idx = parseInt(td.dataset.idx);
+        const field = td.dataset.field;
+        const item = items[idx];
+        const oldVal = td.textContent.trim();
+
+        const input = document.createElement('input');
+        input.type = (field === 'codprod' || field === 'cant' || field === 'precio') ? 'number' : 'text';
+        if (field === 'cant') { input.min = '1'; }
+        if (field === 'precio') { input.min = '0'; }
+        if (field === 'codprod') { input.min = '0'; }
+        input.value = (field === 'precio') ? oldVal.replace(/\./g, '').replace(/,/g, '.') : oldVal;
+        input.style.width = '100%';
+        input.style.border = '2px solid #0566e6';
+        input.style.borderRadius = '3px';
+        input.style.padding = '2px 4px';
+        input.style.fontSize = '11px';
+        input.style.fontFamily = 'inherit';
+        input.style.outline = 'none';
+
+        td.textContent = '';
+        td.appendChild(input);
+        input.focus();
+        input.select();
+
+        var saved = false;
+        function doSave() {
+            if (saved) return;
+            saved = true;
+            var newVal = input.value.trim();
+
+            if (field === 'codprod') {
+                if (newVal && newVal !== oldVal) {
+                    fetch('../backend/buscar_producto_factura.php?q=' + encodeURIComponent(newVal))
+                        .then(function(r) { return r.json(); })
+                        .then(function(data) {
+                            if (data && data.length > 0) {
+                                var p = data[0];
+                                item.codprod = p.id;
+                                item.nombre = p.NOMBRE;
+                                item.precio = Number(p.PRECIO1);
+                                item.total = Math.round(item.cant * item.precio);
+                            } else {
+                                item.codprod = newVal;
+                                alert('No se encuentra');
+                            }
+                            editandoCelda = false;
+                            renderTable();
+                        })
+                        .catch(function() {
+                            item.codprod = newVal;
+                            editandoCelda = false;
+                            renderTable();
+                        });
+                    return;
+                } else {
+                    item.codprod = newVal;
+                }
+            } else if (field === 'cant') {
+                var c = parseFloat(newVal) || 1;
+                item.cant = c;
+                item.total = Math.round(c * item.precio);
+                td.textContent = c % 1 === 0 ? Math.floor(c) : c;
+            } else if (field === 'nombre') {
+                item.nombre = newVal;
+                td.textContent = newVal;
+            } else if (field === 'precio') {
+                var p = parseFloat(newVal.replace(/\./g, '').replace(/,/g, '.')) || 0;
+                item.precio = p;
+                item.total = Math.round(item.cant * p);
+                td.textContent = formatNumber(p);
+            }
+
+            editandoCelda = false;
+            var tr = td.parentElement;
+            var totalCell = tr.querySelectorAll('td')[4];
+            if (totalCell) totalCell.textContent = formatTotal(item.total);
+            var totalGen = 0;
+            items.forEach(function(it) { totalGen += Math.round(Number(it.total) || 0); });
+            totalDisplay.textContent = formatTotal(totalGen);
+            calcularVuelto();
+        }
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); doSave(); }
+            if (e.key === 'Escape') { saved = true; editandoCelda = false; td.textContent = oldVal; }
+        });
+
+        input.addEventListener('blur', function() { setTimeout(doSave, 150); });
+    }
+
+    // Procesar Factura (Guardar y opcionalmente Imprimir o enviar por WhatsApp)
+    function procesarFactura(imprimir, enviarWhatsapp) {
+        if (items.length === 0) {
+            if (imprimir && lastMovifact) {
+                window.open('imprimir_factura.php?movifact=' + lastMovifact, '_blank');
+                return;
+            }
+            alert('Agregue al menos un producto a la factura');
+            return;
+        }
+
+        const tipo = tipoFact.value;
+        const cli = cliente.value;
+
+        if (!tipo) {
+            alert('Seleccione tipo de factura');
+            tipoFact.focus();
+            return;
+        }
+        if (!cli) {
+            alert('Seleccione un cliente');
+            cliente.focus();
+            return;
+        }
+
+        const data = {
+            tipo: tipo,
+            cliente: cli,
+            a_credito: aCredito.checked ? 1 : 0,
+            items: items
+        };
+
+        fetch('../backend/guardar_factura.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+        .then(r => r.json())
+        .then(resp => {
+            if (resp.success) {
+                const savedMovifact = resp.movifact;
+                lastMovifact = savedMovifact;
+                const itemsGuardados = items.slice();
+                items = [];
+                renderTable();
+                if (enviarWhatsapp) {
+                    enviarPorWhatsApp(cli, resp, itemsGuardados);
+                } else if (imprimir) {
+                    imprimirDirecto(savedMovifact);
+                } else if (aCredito.checked) {
+                    // Factura a crédito - no abrir modal de pago
+                    alert('Factura #' + savedMovifact + ' registrada a crédito.');
+                } else {
+                    // Factura de contado - abrir modal de pago
+                    var nombreCliente = clientesMap[cli] ? clientesMap[cli].nombre : '-';
+                    window.lastPagoMovifact = savedMovifact;
+                    window.lastPagoBoleta = resp.boleta;
+                    window.PagoModal.open(resp.total, resp.boleta, nombreCliente);
+                }
+            } else {
+                logConsole('error', 'GUARDAR', 'Error al guardar: ' + resp.message, JSON.stringify(data));
+                alert('Error al guardar: ' + resp.message);
+            }
+        })
+        .catch(function(err) {
+            logConsole('error', 'GUARDAR', 'Error de conexion: ' + err.message, 'URL: guardar_factura.php | Metodo: POST');
+            alert('Error de conexion: ' + err.message);
+        });
+    }
+
+    // Helpers de formato para el ticket en texto
+    function fmtEntero(num) {
+        return Math.round(Number(num) || 0).toLocaleString('es-PY', { maximumFractionDigits: 0 });
+    }
+
+    function padDer(texto, ancho) {
+        texto = String(texto);
+        while (texto.length < ancho) texto += ' ';
+        return texto;
+    }
+
+    function padIzq(texto, ancho) {
+        texto = String(texto);
+        while (texto.length < ancho) texto = ' ' + texto;
+        return texto;
+    }
+
+    function truncarTexto(texto, ancho) {
+        texto = String(texto);
+        if (texto.length <= ancho) return texto;
+        if (ancho <= 2) return texto.substring(0, ancho);
+        return texto.substring(0, ancho - 2) + '..';
+    }
+
+    // Mensaje de texto con formato de ticket (modelo de factura) para WhatsApp
+    function construirMensajeWhatsApp(codigoCliente, resp, itemsGuardados) {
+        const clienteData = clientesMap[codigoCliente];
+        const nombreCliente = clienteData ? clienteData.nombre : '';
+        const tipoSel = tipoFact.options[tipoFact.selectedIndex];
+        const titulo = ((tipoSel && tipoSel.text) || 'FACTURA').toUpperCase();
+        const fechaTxt = (fecha && fecha.value) ? fecha.value : new Date().toISOString().substring(0, 10);
+
+        const ANCHO = 43;
+        const W_CANT = 4;
+        const W_ART = 18;
+        const W_NUM = 9;
+        const linea = '-'.repeat(ANCHO);
+
+        let msg = '```' + '\n';
+        msg += titulo + '\n';
+        msg += linea + '\n';
+        msg += 'Nota N°: ' + (resp.boleta || '-') + '\n';
+        msg += 'Fecha: ' + fechaTxt + '\n';
+        msg += 'Cliente: ' + (nombreCliente || '-') + '\n';
+        msg += linea + '\n';
+        msg += padDer('CANT', W_CANT) + ' ' + padDer('ARTICULO', W_ART) + ' ' +
+               padIzq('PRECIO', W_NUM) + ' ' + padIzq('TOTAL', W_NUM) + '\n';
+        msg += linea + '\n';
+        itemsGuardados.forEach(function(it) {
+            const cantNum = Number(it.cant) || 0;
+            const cant = cantNum % 1 === 0 ? String(Math.floor(cantNum)) : String(Number(cantNum.toFixed(3)));
+            const cantCol = cant.length <= W_CANT ? padDer(cant, W_CANT) : cant;
+            const pCol = padIzq(fmtEntero(it.precio), W_NUM);
+            const tCol = padIzq(fmtEntero(it.total), W_NUM);
+            const rightPart = pCol + ' ' + tCol;
+            const leftMax = Math.max(1, ANCHO - 1 - rightPart.length);
+            const nombre = String(it.nombre || '').trim();
+
+            if (nombre && (cantCol.length + 1 + nombre.length) <= leftMax) {
+                msg += padDer(cantCol + ' ' + nombre, leftMax) + ' ' + rightPart + '\n';
+            } else {
+                if (nombre) {
+                    msg += truncarTexto(nombre, ANCHO) + '\n';
+                }
+                if (cantCol.length <= leftMax) {
+                    msg += padDer(cantCol, leftMax) + ' ' + rightPart + '\n';
+                } else {
+                    msg += cant.substring(0, ANCHO) + '\n';
+                    msg += padIzq(rightPart, ANCHO) + '\n';
+                }
+            }
+        });
+        msg += linea + '\n';
+        msg += padIzq('TOTAL: ' + fmtEntero(resp.total), ANCHO) + '\n';
+        msg += 'Son: ' + numberToWords(resp.total).toUpperCase() + '\n';
+        msg += linea + '\n';
+        msg += 'Gracias por su compra' + '\n';
+        msg += '```';
+        return msg;
+    }
+
+    function abrirWhatsApp(tel, mensaje) {
+        var url = 'https://wa.me/';
+        if (tel) {
+            url += tel;
+        }
+        url += '?text=' + encodeURIComponent(mensaje);
+        window.open(url, '_blank');
+    }
+
+    // Envia la factura por WhatsApp solo con texto (sin imagen)
+    function enviarPorWhatsApp(codigoCliente, resp, itemsGuardados) {
+        const clienteData = clientesMap[codigoCliente];
+        const tel = clienteData && clienteData.telefono ? clienteData.telefono.replace(/\D/g, '') : '';
+        const mensajeWA = construirMensajeWhatsApp(codigoCliente, resp, itemsGuardados);
+
+        if (!tel) {
+            const telIngresado = prompt('El cliente no tiene telefono. Ingrese el numero con codigo de pais (ej: 595991234567):');
+            if (telIngresado === null) return;
+            const telLimpio = telIngresado.replace(/\D/g, '');
+            abrirWhatsApp(telLimpio, mensajeWA);
+            return;
+        }
+
+        abrirWhatsApp(tel, mensajeWA);
+    }
+
+    // Boton Enviar: Guarda la factura y envia la factura como texto por WhatsApp
+    btnEnviar.addEventListener('click', function() {
+        procesarFactura(false, true);
+    });
+
+    // Boton Print: Guarda la factura actual en pantalla e imprime su comprobante
+    btnPrint.addEventListener('click', function() {
+        procesarFactura(true, false);
+    });
+
+    // Imprimir directo a POS-58
+    function isMobile() {
+        var ua = navigator.userAgent || '';
+        // Escritorio (Windows/macOS/Linux) siempre es PC, aunque tenga tactil
+        if (/(windows nt|macintosh|cros|linux x86_64|linux i686)/i.test(ua) && !/android/i.test(ua)) {
+            return false;
+        }
+        return /android|iphone|ipad|ipod|mobile|webos|blackberry|opera mini|iemobile/i.test(ua);
+    }
+
+    function imprimirDirecto(movifact) {
+        btnPrint.disabled = true;
+        btnPrint.textContent = 'Imprimiendo...';
+        
+        var now = new Date();
+        var dia = String(now.getDate()).padStart(2, '0');
+        var mes = String(now.getMonth() + 1).padStart(2, '0');
+        var anio = now.getFullYear();
+        var fechaActual = dia + '/' + mes + '/' + anio;
+        
+        var horas = String(now.getHours()).padStart(2, '0');
+        var minutos = String(now.getMinutes()).padStart(2, '0');
+        var segundos = String(now.getSeconds()).padStart(2, '0');
+        var horaActual = horas + ':' + minutos + ':' + segundos;
+        
+        if (isMobile()) {
+            // Movil: enviar por RawBT
+            fetch('../backend/api_escpos_base64.php?movifact=' + movifact + '&fecha=' + encodeURIComponent(fechaActual))
+                .then(function(r) { return r.json(); })
+                .then(function(d) {
+                    btnPrint.disabled = false;
+                    btnPrint.textContent = 'print';
+                    if (d.success) {
+                        // Mostrar boton visible para enviar a RawBT
+                        var b64 = d.base64;
+                        var overlay = document.createElement('div');
+                        overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;';
+                        
+                        var btn = document.createElement('a');
+                        btn.href = 'rawbt:base64,' + b64;
+                        btn.textContent = 'IMPRIMIR TICKET';
+                        btn.style.cssText = 'background:#4CAF50;color:white;padding:20px 40px;font-size:20px;text-decoration:none;border-radius:10px;';
+                        
+                        var btnCancel = document.createElement('button');
+                        btnCancel.textContent = 'Cancelar';
+                        btnCancel.style.cssText = 'margin-top:15px;padding:10px 30px;font-size:16px;';
+                        
+                        overlay.appendChild(btn);
+                        overlay.appendChild(btnCancel);
+                        document.body.appendChild(overlay);
+                        
+                        btnCancel.onclick = function() {
+                            document.body.removeChild(overlay);
+                        };
+                        
+                        pagoInput.value = '';
+                        vueltoDisplay.textContent = '0';
+                    } else {
+                        alert('Error: ' + d.message);
+                    }
+                })
+                .catch(function(e) {
+                    btnPrint.disabled = false;
+                    btnPrint.textContent = 'print';
+                    alert('Error de conexion: ' + e.message);
+                });
+        } else {
+            // Desktop: imprimir via Python/Win32Raw
+            fetch('../backend/api_imprimir_factura_direct.php?movifact=' + movifact + '&fecha=' + encodeURIComponent(fechaActual) + '&hora=' + encodeURIComponent(horaActual))
+                .then(function(r) { return r.json(); })
+                .then(function(d) {
+                    btnPrint.disabled = false;
+                    btnPrint.textContent = 'print';
+                    if (d.success) {
+                        alert('Ticket impreso!');
+                        pagoInput.value = '';
+                        vueltoDisplay.textContent = '0';
+                    } else {
+                        alert('Error: ' + d.message);
+                    }
+                })
+                .catch(function(e) {
+                    btnPrint.disabled = false;
+                    btnPrint.textContent = 'print';
+                    alert('Error de conexion: ' + e.message);
+                });
+        }
+    }
+
+    // Callback del modal de pago
+    window.onPagoConfirmado = function(pagoData) {
+        var movifact = window.lastPagoMovifact;
+        if (!movifact) {
+            logConsole('error', 'PAGO', 'No hay factura activa para registrar pago', '');
+            return;
+        }
+
+        // Registrar cada pago individualmente
+        var pagos = pagoData.pagos || [];
+        var promises = pagos.filter(function(p) { return p.monto > 0; }).map(function(p) {
+            return fetch('../backend/registrar_pago.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    movifact: movifact,
+                    monto: p.monto,
+                    metodo: p.metodo,
+                    referencia: p.referencia || ''
+                })
+            }).then(function(r) { return r.json(); });
+        });
+
+        Promise.all(promises).then(function(results) {
+            var lastResp = results[results.length - 1];
+            if (lastResp && lastResp.success) {
+                alert('Pago registrado. Saldo: ' + formatNumber(lastResp.saldo));
+            } else {
+                logConsole('error', 'PAGO', 'Error al registrar pago', JSON.stringify(results));
+                alert('Error al registrar pago');
+            }
+        }).catch(function(err) {
+            logConsole('error', 'PAGO', 'Error de conexion: ' + err.message, '');
+        });
+    };
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apertura de Caja</title>
+<link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+<script src="../assets/js/select-on-focus.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#00216e;
+  --primary-container:#0033a0;
+  --on-primary:#ffffff;
+  --secondary:#5b5f62;
+  --surface:#f6faff;
+  --surface-container-lowest:#ffffff;
+  --surface-container-low:#ecf5fe;
+  --on-surface:#141d23;
+  --on-surface-variant:#444653;
+  --outline-variant:#c4c5d5;
+  --error:#ba1a1a;
+  --error-container:#ffdad6;
+  --on-error-container:#93000a;
+  --success-container:#e6f6ea;
+  --on-success-container:#004a16;
+  --radius:8px;
+  --radius-lg:16px;
+  --radius-full:9999px;
+  --shadow-card:0px 4px 20px rgba(0,0,0,0.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--surface);min-height:100vh;padding:16px;color:var(--on-surface)}
+.container{max-width:560px;margin:0 auto;background:var(--surface-container-lowest);border-radius:var(--radius);box-shadow:var(--shadow-card);padding:24px}
+h1{font-size:24px;font-weight:600;line-height:32px;color:var(--primary);margin-bottom:8px}
+.subtitle{font-size:14px;color:var(--on-surface-variant);margin-bottom:16px}
+.card-status{border:1px solid var(--outline-variant);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.card-status.abierta{background:var(--success-container);border-color:#8fd6a0}
+.status-chip{display:inline-block;padding:4px 12px;border-radius:var(--radius-full);font-size:12px;font-weight:600;background:var(--success-container);color:var(--on-success-container);margin-bottom:8px}
+.status-list{list-style:none;font-size:14px}
+.status-list li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--outline-variant)}
+.status-list li:last-child{border-bottom:none}
+.status-list .label{color:var(--on-surface-variant);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.status-list .value{font-weight:600;color:var(--on-surface)}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--on-surface-variant);margin-bottom:6px}
+.field select,.field input{width:100%;padding:12px;border:1px solid #dee2e6;border-radius:var(--radius);font-size:16px;font-family:inherit;background:#fff}
+.field select:focus,.field input:focus{border-color:var(--primary-container);box-shadow:0 0 0 2px rgba(0,51,160,.25);outline:none}
+.field .hint{font-size:12px;color:var(--secondary);margin-top:4px}
+.btn{padding:12px 24px;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:filter .15s}
+.btn:hover{filter:brightness(.9)}
+.btn-primary{background:var(--primary-container);color:var(--on-primary)}
+.btn-secondary{background:#dde0e3;color:#141d23}
+.btn-danger{background:var(--error);color:#fff}
+.btn-block{width:100%}
+.card-arqueo{border:1px solid var(--outline-variant);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.card-arqueo h2{font-size:16px;font-weight:600;color:var(--primary);margin-bottom:12px}
+.card-arqueo .field{margin-bottom:12px}
+.mov-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.mov-form .field:first-child{grid-column:1/-1}
+.mov-form button{grid-column:1/-1}
+.mov-totals{display:flex;gap:16px;font-size:12px;color:var(--on-surface-variant);margin-bottom:8px}
+.mov-totals strong{color:var(--on-surface)}
+.table-wrap{overflow-x:auto;border:1px solid var(--outline-variant);border-radius:var(--radius);margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{padding:8px;text-align:left;background:var(--primary);color:#fff;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+tbody td{padding:8px;border-bottom:1px solid var(--outline-variant);color:var(--on-surface)}
+tbody tr:last-child td{border-bottom:none}
+.tipo-ingreso{color:#004a16;font-weight:600}
+.tipo-egreso{color:var(--error);font-weight:600}
+.empty{text-align:center;padding:12px;color:var(--secondary);font-size:13px}
+.card-status .value.dif-neg{color:var(--error)}
+.card-status .value.dif-pos{color:#004a16}
+.form-error{display:none;background:var(--error-container);color:var(--on-error-container);border-radius:var(--radius);padding:12px;font-size:14px;font-weight:600;margin-bottom:16px}
+.form-error.show{display:block}
+.actions{display:flex;gap:8px;margin-top:8px}
+.header-actions{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,29,35,.5);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal{background:#fff;border-radius:var(--radius-lg);padding:24px;width:100%;max-width:420px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.modal h2{font-size:20px;font-weight:600;margin-bottom:8px;color:var(--primary)}
+.modal .modal-sub{font-size:14px;color:var(--on-surface-variant);margin-bottom:16px}
+.modal .status-list{margin-bottom:16px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+<h1>Apertura de Caja</h1>
+<div class="header-actions">
+<button class="btn btn-secondary" id="btnVolver" style="padding:8px 16px;font-size:13px">Volver al menu</button>
+<button class="btn btn-secondary" id="btnAyuda" style="padding:8px 16px;font-size:13px">? Ayuda</button>
+</div>
+</div>
+<div class="subtitle" id="subtitle">Identifique al cajero y registre el fondo inicial para abrir turno.</div>
+
+<div class="card-status hidden" id="statusCard">
+<span class="status-chip">Caja Abierta</span>
+<ul class="status-list">
+<li><span class="label">Cajero</span><span class="value" id="stCajero">-</span></li>
+<li><span class="label">Fondo Inicial</span><span class="value" id="stFondo">-</span></li>
+<li><span class="label">Apertura</span><span class="value" id="stFecha">-</span></li>
+<li><span class="label">Ventas del Cajero (Turno)</span><span class="value" id="stVentas">-</span></li>
+</ul>
+</div>
+
+<div class="card-arqueo hidden" id="reauthCard">
+<h2>Sesion Abierta en la Caja</h2>
+<div class="form-error" id="reauthError"></div>
+<div class="field">
+<label for="reauthPin">PIN de <span id="reauthCajero">-</span></label>
+<input type="password" id="reauthPin" maxlength="6" inputmode="numeric" placeholder="4 a 6 digitos">
+<div class="hint">La sesion abierta pertenece a ese cajero. Ingrese el PIN para reanudar la sesion y ver los movimientos del turno.</div>
+</div>
+<button class="btn btn-primary btn-block" id="btnReauth">Identificarse</button>
+</div>
+
+<div class="card-arqueo hidden" id="movCard">
+<h2>Movimientos del Turno</h2>
+<div class="form-error" id="movError"></div>
+<div class="mov-form">
+<div class="field">
+<label for="movTipo">Tipo</label>
+<select id="movTipo">
+<option value="EGRESO">Retiro / Egreso</option>
+<option value="INGRESO">Ingreso manual</option>
+</select>
+</div>
+<div class="field">
+<label for="movMonto">Monto (Gs.)</label>
+<input type="text" class="miles-input" id="movMonto" inputmode="numeric" placeholder="Monto mayor a cero">
+</div>
+<div class="field">
+<label for="movConcepto">Concepto</label>
+<input type="text" id="movConcepto" maxlength="150" placeholder="Ej.: Retiro, Deposito, Gasto">
+</div>
+<button class="btn btn-primary btn-block" id="btnMov">Registrar Movimiento</button>
+</div>
+<div class="mov-totals">
+<span>Ingresos: <strong id="totIngresos">Gs. 0</strong></span>
+<span>Egresos: <strong id="totEgresos">Gs. 0</strong></span>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Hora</th><th>Tipo</th><th>Concepto</th><th>Monto</th></tr>
+</thead>
+<tbody id="movTbody"></tbody>
+</table>
+<div class="empty" id="movEmpty">Sin movimientos en este turno</div>
+</div>
+</div>
+
+<div class="card-arqueo hidden" id="arqueoCard">
+<h2>Cerrar Caja (Arqueo)</h2>
+<div class="form-error" id="cerrarError"></div>
+<ul class="status-list" id="arqueoResumen">
+<li><span class="label">Fondo inicial</span><span class="value" id="arqFondo">-</span></li>
+<li><span class="label">Ventas en Efectivo</span><span class="value" id="arqVentasEfectivo">-</span></li>
+<li><span class="label">Ingresos manuales</span><span class="value" id="arqIngresos">-</span></li>
+<li><span class="label">Egresos / Retiros</span><span class="value" id="arqEgresos">-</span></li>
+<li><span class="label">Efectivo Esperado</span><span class="value" id="arqEsperado">-</span></li>
+<li><span class="label">Facturas del Turno</span><span class="value" id="arqFacturas">-</span></li>
+<li><span class="label">Diferencia (contado - esperado)</span><span class="value" id="arqDiferencia">-</span></li>
+</ul>
+<div class="field">
+<label for="contado">Efectivo Contado (Gs.)</label>
+<input type="text" class="miles-input" id="contado" inputmode="numeric" placeholder="Monto fisico contado">
+<div class="hint">Conteo fisico del efectivo en caja. Obligatorio para cerrar.</div>
+</div>
+<button class="btn btn-danger btn-block" id="btnCerrar">Cerrar Caja</button>
+</div>
+
+<div class="card-status hidden" id="resultadoCard">
+<span class="status-chip" id="resChip">Arqueo</span>
+<ul class="status-list">
+<li><span class="label">Esperado</span><span class="value" id="resEsperado">-</span></li>
+<li><span class="label">Contado</span><span class="value" id="resContado">-</span></li>
+<li><span class="label">Diferencia</span><span class="value" id="resDiferencia">-</span></li>
+</ul>
+</div>
+
+<form id="formApertura" autocomplete="off">
+<div class="form-error" id="formError"></div>
+<div class="field">
+<label for="cajero">Cajero</label>
+<select id="cajero">
+<option value="">Seleccione un cajero activo...</option>
+</select>
+</div>
+<div class="field">
+<label for="pin">PIN</label>
+<input type="password" id="pin" maxlength="6" inputmode="numeric" placeholder="4 a 6 digitos">
+</div>
+<div class="field">
+<label for="fondo">Fondo Inicial (Gs.)</label>
+<input type="text" class="miles-input" id="fondo" value="0" inputmode="numeric">
+<div class="hint">Debe ser mayor o igual a cero. Sin decimales.</div>
+</div>
+<button type="submit" class="btn btn-primary btn-block" id="btnAbrir">Abrir Caja</button>
+</form>
+</div>
+
+<div class="modal-backdrop" id="modalCierre">
+<div class="modal">
+<h2>Confirmar cierre de caja</h2>
+<p class="modal-sub">Revise los montos antes de cerrar el turno. Esta accion no se puede deshacer.</p>
+<ul class="status-list">
+<li><span class="label">Esperado</span><span class="value" id="mcEsperado">-</span></li>
+<li><span class="label">Contado</span><span class="value" id="mcContado">-</span></li>
+<li><span class="label">Diferencia</span><span class="value" id="mcDiferencia">-</span></li>
+</ul>
+<div class="modal-actions">
+<button class="btn btn-secondary" id="btnCancelarCierre">Cancelar</button>
+<button class="btn btn-danger" id="btnConfirmarCierre">Cerrar caja</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast" style="position:fixed;bottom:20px;right:20px;background:#28a745;color:#fff;padding:12px 16px;border-radius:8px;font-size:14px;font-weight:600;z-index:9999;display:none;box-shadow:0 4px 12px rgba(0,0,0,.15)"></div>
+
+<script>
+var form=document.getElementById('formApertura');
+var formError=document.getElementById('formError');
+var selectCajero=document.getElementById('cajero');
+var pinInput=document.getElementById('pin');
+var fondoInput=document.getElementById('fondo');
+var statusCard=document.getElementById('statusCard');
+var arqueoCard=document.getElementById('arqueoCard');
+var resultadoCard=document.getElementById('resultadoCard');
+var contadoInput=document.getElementById('contado');
+var cerrarError=document.getElementById('cerrarError');
+var movCard=document.getElementById('movCard');
+var reauthCard=document.getElementById('reauthCard');
+var reauthError=document.getElementById('reauthError');
+var reauthPin=document.getElementById('reauthPin');
+var reauthCajeroId=0;
+var movError=document.getElementById('movError');
+var movTipo=document.getElementById('movTipo');
+var movMonto=document.getElementById('movMonto');
+var movConcepto=document.getElementById('movConcepto');
+var movTbody=document.getElementById('movTbody');
+var movEmpty=document.getElementById('movEmpty');
+var toastEl=document.getElementById('toast');
+
+function showToast(msg,err){
+    toastEl.textContent=msg;
+    toastEl.style.background=err?'#ba1a1a':'#28a745';
+    toastEl.style.display='block';
+    setTimeout(function(){toastEl.style.display='none';},2500);
+}
+
+function mostrarError(msg){
+    formError.textContent=msg;
+    formError.classList.add('show');
+}
+
+function limpiarError(){
+    formError.textContent='';
+    formError.classList.remove('show');
+}
+
+function formatoGs(n){
+    return Number(n||0).toLocaleString('es-PY',{maximumFractionDigits:0});
+}
+
+var modalCierre=document.getElementById('modalCierre');
+var fondoActual=0;
+var ventasEfectivoActual=0;
+var ingresosActual=0;
+var egresosActual=0;
+var esperadoActual=0;
+
+function formatMiles(num){
+    var n=Math.round(Number(num)||0);
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+}
+
+function parseMiles(str){
+    return Number(String(str).replace(/\./g,''))||0;
+}
+
+function aplicarMiles(input){
+    if(!input)return;
+    input.addEventListener('input',function(){
+        var clean=this.value.replace(/[^0-9]/g,'');
+        this.value=clean?formatMiles(clean):'';
+    });
+    input.addEventListener('focus',function(){this.select();});
+    input.addEventListener('keydown',function(e){if(e.key==='Delete'){this.value='';}});
+}
+
+function actualizarEsperado(){
+    esperadoActual=fondoActual+ingresosActual+ventasEfectivoActual-egresosActual;
+    document.getElementById('arqFondo').textContent='Gs. '+formatoGs(fondoActual);
+    document.getElementById('arqVentasEfectivo').textContent='Gs. '+formatoGs(ventasEfectivoActual);
+    document.getElementById('arqIngresos').textContent='Gs. '+formatoGs(ingresosActual);
+    document.getElementById('arqEgresos').textContent='Gs. '+formatoGs(egresosActual);
+    document.getElementById('arqEsperado').textContent='Gs. '+formatoGs(esperadoActual);
+    actualizarDiferencia();
+}
+
+function actualizarDiferencia(){
+    var el=document.getElementById('arqDiferencia');
+    var raw=contadoInput.value.trim();
+    if(raw===''){
+        el.textContent='-';
+        el.className='value';
+        return;
+    }
+    var dif=parseMiles(raw)-esperadoActual;
+    el.textContent=(dif>0?'+':'')+'Gs. '+formatoGs(dif);
+    el.className='value '+(dif<0?'dif-neg':(dif>0?'dif-pos':''));
+}
+
+function cargarCajeros(){
+    fetch('../backend/cajeros_api.php?accion=listar&solo_activos=1')
+    .then(function(r){return r.json();})
+    .then(function(data){
+        if(!data.success)return;
+        selectCajero.innerHTML='<option value="">Seleccione un cajero activo...</option>';
+        data.data.forEach(function(c){
+            var opt=document.createElement('option');
+            opt.value=c.id;
+            opt.textContent=c.nombre;
+            selectCajero.appendChild(opt);
+        });
+    })
+    .catch(function(){mostrarError('Error de conexion al cargar cajeros');});
+}
+
+function cargarEstado(){
+    fetch('../backend/caja_api.php?accion=estado')
+    .then(function(r){return r.json();})
+    .then(function(data){
+        if(!data.success)return;
+        if(data.caja_abierta && data.sesion_abierta){
+            var s=data.sesion_abierta;
+            statusCard.classList.remove('hidden');
+            document.getElementById('stCajero').textContent=s.nombre;
+            document.getElementById('stFondo').textContent='Gs. '+formatoGs(s.fondo_inicial);
+            document.getElementById('stFecha').textContent=s.fecha_apertura;
+            var vt=Number(s.ventas_turno||0);
+            var ve=Number(s.ventas_efectivo||0);
+            document.getElementById('stVentas').textContent='Gs. '+formatoGs(vt);
+            fondoActual=Number(s.fondo_inicial||0);
+            ventasEfectivoActual=ve;
+            document.getElementById('arqFacturas').textContent=formatoGs(s.facturas_turno||0);
+            actualizarEsperado();
+            form.classList.add('hidden');
+            document.getElementById('subtitle').textContent=data.es_mia
+                ?'La caja esta abierta con su sesion activa.'
+                :'La caja ya tiene una sesion abierta.';
+            arqueoCard.classList.toggle('hidden',!data.es_mia);
+            movCard.classList.toggle('hidden',!data.es_mia);
+            reauthCard.classList.toggle('hidden',data.es_mia);
+            if(data.es_mia){cargarMovimientos();}
+            if(!data.es_mia){
+                reauthCajeroId=s.id_cajero;
+                document.getElementById('reauthCajero').textContent=s.nombre;
+                reauthPin.value='';
+                limpiarErrorReauth();
+            }
+        }else{
+            statusCard.classList.add('hidden');
+            arqueoCard.classList.add('hidden');
+            movCard.classList.add('hidden');
+            reauthCard.classList.add('hidden');
+            reauthCajeroId=0;
+            form.classList.remove('hidden');
+            document.getElementById('subtitle').textContent='Identifique al cajero y registre el fondo inicial para abrir turno.';
+        }
+    })
+    .catch(function(){mostrarError('Error de conexion al consultar estado');});
+}
+
+form.addEventListener('submit',function(e){
+    e.preventDefault();
+    limpiarError();
+
+    var idCajero=parseInt(selectCajero.value)||0;
+    var pin=pinInput.value.trim();
+    var fondo=fondoInput.value.trim();
+
+    if(idCajero<=0){mostrarError('Seleccione un cajero activo');selectCajero.focus();return;}
+    if(!/^\d{4,6}$/.test(pin)){mostrarError('El PIN debe tener entre 4 y 6 digitos');pinInput.focus();return;}
+    if(fondo===''||parseMiles(fondo)<0){mostrarError('Fondo inicial invalido: debe ser un numero mayor o igual a cero');fondoInput.focus();return;}
+
+    fetch('../backend/caja_api.php',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({accion:'identificar',id_cajero:idCajero,pin:pin})
+    })
+    .then(function(r){return r.json();})
+    .then(function(resp){
+        if(!resp.success){
+            mostrarError(resp.message||'No se pudo identificar al cajero');
+            if(resp.message&&resp.message.indexOf('activo')>=0){cargarCajeros();}
+            pinInput.focus();
+            pinInput.select();
+            return;
+        }
+        fetch('../backend/caja_api.php',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({accion:'abrir',fondo_inicial:parseMiles(fondo)})
+        })
+        .then(function(r){return r.json();})
+        .then(function(resp2){
+            if(resp2.success){
+                showToast('Caja abierta correctamente');
+                pinInput.value='';
+                cargarEstado();
+            }else{
+                mostrarError(resp2.message||'No se pudo abrir la caja');
+            }
+        })
+        .catch(function(){mostrarError('Error de conexion al abrir caja');});
+    })
+    .catch(function(){mostrarError('Error de conexion al identificar');});
+});
+
+function limpiarErrorCerrar(){
+    cerrarError.textContent='';
+    cerrarError.classList.remove('show');
+}
+
+function mostrarErrorCerrar(msg){
+    cerrarError.textContent=msg;
+    cerrarError.classList.add('show');
+}
+
+function mostrarResultadoArqueo(r){
+    resultadoCard.classList.remove('hidden');
+    var chip=document.getElementById('resChip');
+    var dif=document.getElementById('resDiferencia');
+    document.getElementById('resEsperado').textContent='Gs. '+formatoGs(r.esperado_cierre);
+    document.getElementById('resContado').textContent='Gs. '+formatoGs(r.contado_cierre);
+    dif.textContent=(r.diferencia>0?'+':'')+'Gs. '+formatoGs(r.diferencia);
+    dif.className='value '+(r.diferencia<0?'dif-neg':(r.diferencia>0?'dif-pos':''));
+    if(r.estado_arqueo==='cuadrado'){chip.textContent='Arqueo Cuadrado';chip.style.background='var(--success-container)';chip.style.color='var(--on-success-container)';}
+    else if(r.estado_arqueo==='faltante'){chip.textContent='Faltante';chip.style.background='var(--error-container)';chip.style.color='var(--on-error-container)';}
+    else{chip.textContent='Sobrante';chip.style.background='#fff3cd';chip.style.color='#7a5d00';}
+}
+
+var contadoPendiente=0;
+
+function cerrarModalCierre(){
+    modalCierre.classList.remove('open');
+}
+
+function mostrarConfirmacionCierre(contado){
+    var dif=contado-esperadoActual;
+    document.getElementById('mcEsperado').textContent='Gs. '+formatoGs(esperadoActual);
+    document.getElementById('mcContado').textContent='Gs. '+formatoGs(contado);
+    var mcDif=document.getElementById('mcDiferencia');
+    mcDif.textContent=(dif>0?'+':'')+'Gs. '+formatoGs(dif);
+    mcDif.className='value '+(dif<0?'dif-neg':(dif>0?'dif-pos':''));
+    modalCierre.classList.add('open');
+}
+
+function ejecutarCierre(){
+    cerrarModalCierre();
+    fetch('../backend/caja_api.php',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({accion:'cerrar',contado_cierre:contadoPendiente})
+    })
+    .then(function(r){return r.json();})
+    .then(function(resp){
+        if(resp.success){
+            showToast('Caja cerrada correctamente');
+            contadoInput.value='';
+            arqueoCard.classList.add('hidden');
+            mostrarResultadoArqueo(resp);
+            cargarEstado();
+        }else{
+            mostrarErrorCerrar(resp.message||'No se pudo cerrar la caja');
+        }
+    })
+    .catch(function(){mostrarErrorCerrar('Error de conexion al cerrar caja');});
+}
+
+document.getElementById('btnCerrar').addEventListener('click',function(){
+    limpiarErrorCerrar();
+    var raw=contadoInput.value.trim();
+    if(raw===''){
+        mostrarErrorCerrar('Debe registrar el conteo del arqueo (efectivo contado) para cerrar la caja');
+        contadoInput.focus();
+        return;
+    }
+    contadoPendiente=parseMiles(raw);
+    actualizarEsperado();
+    mostrarConfirmacionCierre(contadoPendiente);
+});
+
+document.getElementById('btnConfirmarCierre').addEventListener('click',ejecutarCierre);
+document.getElementById('btnCancelarCierre').addEventListener('click',cerrarModalCierre);
+modalCierre.addEventListener('click',function(e){if(e.target===modalCierre)cerrarModalCierre();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modalCierre.classList.contains('open'))cerrarModalCierre();});
+
+function limpiarErrorMov(){
+    movError.textContent='';
+    movError.classList.remove('show');
+}
+
+function mostrarErrorMov(msg){
+    movError.textContent=msg;
+    movError.classList.add('show');
+}
+
+function limpiarErrorReauth(){
+    reauthError.textContent='';
+    reauthError.classList.remove('show');
+}
+
+function mostrarErrorReauth(msg){
+    reauthError.textContent=msg;
+    reauthError.classList.add('show');
+}
+
+function identificarReauth(){
+    limpiarErrorReauth();
+    var pin=reauthPin.value.trim();
+    if(reauthCajeroId<=0){
+        mostrarErrorReauth('No hay sesion abierta para reanudar');
+        return;
+    }
+    if(!/^\d{4,6}$/.test(pin)){
+        mostrarErrorReauth('El PIN debe tener entre 4 y 6 digitos');
+        reauthPin.focus();
+        return;
+    }
+    fetch('../backend/caja_api.php',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({accion:'identificar',id_cajero:reauthCajeroId,pin:pin})
+    })
+    .then(function(r){return r.json();})
+    .then(function(resp){
+        if(!resp.success){
+            mostrarErrorReauth(resp.message||'No se pudo identificar al cajero');
+            reauthPin.focus();
+            reauthPin.select();
+            return;
+        }
+        showToast('Sesion reanudada correctamente');
+        reauthPin.value='';
+        cargarEstado();
+    })
+    .catch(function(){mostrarErrorReauth('Error de conexion al identificar');});
+}
+
+document.getElementById('btnReauth').addEventListener('click',identificarReauth);
+reauthPin.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();identificarReauth();}});
+
+function cargarMovimientos(){
+    fetch('../backend/caja_api.php?accion=movimientos')
+    .then(function(r){return r.json();})
+    .then(function(data){
+        if(!data.success){
+            mostrarErrorMov(data.message||'Error al cargar movimientos');
+            return;
+        }
+        document.getElementById('totIngresos').textContent='Gs. '+formatoGs(data.total_ingresos);
+        document.getElementById('totEgresos').textContent='Gs. '+formatoGs(data.total_egresos);
+        ingresosActual=Number(data.total_ingresos||0);
+        egresosActual=Number(data.total_egresos||0);
+        actualizarEsperado();
+        movTbody.innerHTML='';
+        movEmpty.style.display=data.data.length?'none':'block';
+        data.data.forEach(function(m){
+            var tr=document.createElement('tr');
+            var hora=(m.fecha||'').substring(11,16);
+            var tdHora=document.createElement('td');tdHora.textContent=hora;
+            var tdTipo=document.createElement('td');
+            tdTipo.className=m.tipo==='INGRESO'?'tipo-ingreso':'tipo-egreso';
+            tdTipo.textContent=m.tipo==='INGRESO'?'Ingreso':'Egreso';
+            var tdConcepto=document.createElement('td');tdConcepto.textContent=m.concepto;
+            var tdMonto=document.createElement('td');
+            tdMonto.textContent=(m.tipo==='INGRESO'?'+':'-')+'Gs. '+formatoGs(m.monto);
+            tdMonto.className=m.tipo==='INGRESO'?'tipo-ingreso':'tipo-egreso';
+            tr.appendChild(tdHora);tr.appendChild(tdTipo);tr.appendChild(tdConcepto);tr.appendChild(tdMonto);
+            movTbody.appendChild(tr);
+        });
+    })
+    .catch(function(){mostrarErrorMov('Error de conexion al cargar movimientos');});
+}
+
+document.getElementById('btnMov').addEventListener('click',function(){
+    limpiarErrorMov();
+    var monto=movMonto.value.trim();
+    var concepto=movConcepto.value.trim();
+    var tipo=movTipo.value;
+
+    if(monto===''||parseMiles(monto)<=0){
+        mostrarErrorMov('El monto debe ser un numero mayor a cero');
+        movMonto.focus();
+        return;
+    }
+    if(concepto===''){
+        mostrarErrorMov('El concepto es obligatorio');
+        movConcepto.focus();
+        return;
+    }
+
+    fetch('../backend/caja_api.php',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({accion:'movimiento',tipo:tipo,monto:parseMiles(monto),concepto:concepto})
+    })
+    .then(function(r){return r.json();})
+    .then(function(resp){
+        if(resp.success){
+            showToast(tipo==='INGRESO'?'Ingreso registrado':'Retiro registrado');
+            movMonto.value='';
+            movConcepto.value='';
+            cargarMovimientos();
+        }else{
+            mostrarErrorMov(resp.message||'No se pudo registrar el movimiento');
+        }
+    })
+    .catch(function(){mostrarErrorMov('Error de conexion al registrar movimiento');});
+});
+
+document.getElementById('btnAyuda').addEventListener('click',function(){window.open('helpcajeros.html','ventana_ayuda_cajeros');});
+document.getElementById('btnVolver').addEventListener('click',function(){window.location.href='menu.html';});
+contadoInput.addEventListener('input',actualizarDiferencia);
+aplicarMiles(fondoInput);
+aplicarMiles(movMonto);
+aplicarMiles(contadoInput);
+[pinInput,reauthPin].forEach(function(inp){
+    inp.addEventListener('focus',function(){this.select();});
+    inp.addEventListener('keydown',function(e){if(e.key==='Delete'){this.value='';}});
+});
+
+cargarCajeros();
+cargarEstado();
+</script>
+</body>
+</html>

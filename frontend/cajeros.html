@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestion de Cajeros</title>
+<link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+<script src="../assets/js/select-on-focus.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#00216e;
+  --primary-container:#0033a0;
+  --on-primary:#ffffff;
+  --secondary:#5b5f62;
+  --surface:#f6faff;
+  --surface-container-lowest:#ffffff;
+  --surface-container-low:#ecf5fe;
+  --on-surface:#141d23;
+  --on-surface-variant:#444653;
+  --outline:#747684;
+  --outline-variant:#c4c5d5;
+  --error:#ba1a1a;
+  --error-container:#ffdad6;
+  --on-error-container:#93000a;
+  --success-container:#e6f6ea;
+  --on-success-container:#004a16;
+  --inactive-container:#dde0e3;
+  --on-inactive-container:#5f6366;
+  --radius:8px;
+  --radius-lg:16px;
+  --radius-full:9999px;
+  --shadow-card:0px 4px 20px rgba(0,0,0,0.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--surface);min-height:100vh;padding:16px;color:var(--on-surface)}
+.container{max-width:1200px;margin:0 auto;background:var(--surface-container-lowest);border-radius:var(--radius);box-shadow:var(--shadow-card);padding:24px}
+h1{font-size:24px;font-weight:600;line-height:32px;color:var(--primary);margin-bottom:16px}
+.toolbar{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
+.toolbar input[type=text]{flex:1;min-width:200px;padding:12px;border:1px solid #dee2e6;border-radius:var(--radius);font-size:14px;font-family:inherit;background:#fff}
+.toolbar input[type=text]:focus{border-color:var(--primary-container);box-shadow:0 0 0 2px rgba(0,51,160,.25);outline:none}
+.toolbar select{min-width:150px;padding:12px;border:1px solid #dee2e6;border-radius:var(--radius);font-size:14px;font-family:inherit;background:#fff;cursor:pointer}
+.toolbar select:focus{border-color:var(--primary-container);box-shadow:0 0 0 2px rgba(0,51,160,.25);outline:none}
+.pin-row{display:flex;gap:8px}
+.pin-row input{flex:1;min-width:0}
+.pin-row .btn{white-space:nowrap;flex-shrink:0}
+.btn{padding:12px 24px;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:filter .15s}
+.btn:hover{filter:brightness(.9)}
+.btn-primary{background:var(--primary-container);color:var(--on-primary)}
+.btn-secondary{background:var(--inactive-container);color:#141d23}
+.btn-success{background:#28a745;color:#fff}
+.btn-danger{background:var(--error);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:var(--radius)}
+.count{font-size:12px;color:var(--on-surface-variant);margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{padding:10px 8px;text-align:left;background:var(--primary);color:#fff;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+thead th:first-child{border-top-left-radius:var(--radius)}
+thead th:last-child{border-top-right-radius:var(--radius)}
+tbody td{padding:12px 8px;border-bottom:1px solid var(--outline-variant);color:var(--on-surface)}
+tbody tr:hover{background:var(--surface-container-low)}
+.table-wrap{overflow-x:auto;border:1px solid var(--outline-variant);border-radius:var(--radius)}
+.chip{display:inline-block;padding:4px 12px;border-radius:var(--radius-full);font-size:12px;font-weight:600}
+.chip-activo{background:var(--success-container);color:var(--on-success-container)}
+.chip-inactivo{background:var(--inactive-container);color:var(--on-inactive-container)}
+.actions{display:flex;gap:6px;white-space:nowrap}
+.empty{text-align:center;padding:24px;color:var(--secondary);font-size:14px}
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,29,35,.5);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal{background:#fff;border-radius:var(--radius-lg);padding:24px;width:100%;max-width:420px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.modal h2{font-size:20px;font-weight:600;margin-bottom:16px;color:var(--primary)}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--on-surface-variant);margin-bottom:6px}
+.field input{width:100%;padding:12px;border:1px solid #dee2e6;border-radius:var(--radius);font-size:16px;font-family:inherit;background:#fff}
+.field input:focus{border-color:var(--primary-container);box-shadow:0 0 0 2px rgba(0,51,160,.25);outline:none}
+.field .hint{font-size:12px;color:var(--secondary);margin-top:4px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+.toast{position:fixed;bottom:20px;right:20px;background:#28a745;color:#fff;padding:12px 16px;border-radius:var(--radius);font-size:14px;font-weight:600;z-index:9999;display:none;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.toast.error{background:var(--error)}
+.toast.show{display:block}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Gestion de Cajeros</h1>
+<div class="toolbar">
+<input type="text" id="search" placeholder="Buscar cajero por nombre...">
+<select id="filtroEstado">
+<option value="todos">Todos</option>
+<option value="activos">Activos</option>
+<option value="inactivos">Inactivos</option>
+</select>
+<button class="btn btn-primary" id="btnNuevo">+ Nuevo Cajero</button>
+<button class="btn btn-secondary" id="btnRecargar">Recargar</button>
+<button class="btn btn-secondary" id="btnAyuda">? Ayuda</button>
+<button class="btn btn-secondary" id="btnVolver">Volver al menu</button>
+</div>
+<div class="count" id="count">0 cajeros</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>Estado</th>
+<th>Caja</th>
+<th>Alta</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+<div class="empty" id="empty" style="display:none">No hay cajeros registrados</div>
+</div>
+</div>
+
+<div class="modal-backdrop" id="modal">
+<div class="modal">
+<h2 id="modalTitulo">Nuevo Cajero</h2>
+<div class="field">
+<label for="nombre">Nombre</label>
+<input type="text" id="nombre" maxlength="100" placeholder="Nombre del cajero" autocomplete="off">
+</div>
+<div class="field">
+<label for="pin">PIN</label>
+<div class="pin-row">
+<input type="password" id="pin" maxlength="6" inputmode="numeric" placeholder="4 a 6 digitos" autocomplete="new-password">
+<button type="button" class="btn btn-secondary btn-sm" id="btnVerPin">Ver</button>
+</div>
+<div class="hint" id="pinHint">Entre 4 y 6 digitos. Nunca se muestra guardado.</div>
+</div>
+<div class="field">
+<label for="pinConfirm">Confirmar PIN</label>
+<input type="password" id="pinConfirm" maxlength="6" inputmode="numeric" placeholder="Repita el PIN" autocomplete="new-password">
+<div class="hint" id="pinConfirmHint">Solo si cambia el PIN.</div>
+</div>
+<div class="modal-actions">
+<button class="btn btn-secondary" id="btnCancelar">Cancelar</button>
+<button class="btn btn-primary" id="btnGuardar">Guardar</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var tbody=document.getElementById('tbody');
+var emptyEl=document.getElementById('empty');
+var search=document.getElementById('search');
+var countEl=document.getElementById('count');
+var toastEl=document.getElementById('toast');
+var modal=document.getElementById('modal');
+var nombreInput=document.getElementById('nombre');
+var pinInput=document.getElementById('pin');
+var pinConfirmInput=document.getElementById('pinConfirm');
+var filtroEstado=document.getElementById('filtroEstado');
+var btnVerPin=document.getElementById('btnVerPin');
+var todos=[];
+var editandoId=null;
+
+function showToast(msg,err){
+    toastEl.textContent=msg;
+    toastEl.className='toast'+(err?' error':'')+' show';
+    setTimeout(function(){toastEl.className='toast';},2500);
+}
+
+function cargar(){
+    fetch('../backend/cajeros_api.php?accion=listar')
+    .then(function(r){return r.json();})
+    .then(function(data){
+        if(data.success){todos=data.data;renderizar();}
+        else{showToast(data.message||'Error al listar',true);}
+    })
+    .catch(function(){showToast('Error de conexion',true);});
+}
+
+function getCurrentList(){
+    var q=search.value.toLowerCase().trim();
+    var f=filtroEstado.value;
+    return todos.filter(function(c){
+        if(q && (c.nombre||'').toLowerCase().indexOf(q)<0)return false;
+        if(f==='activos' && c.activo!=1)return false;
+        if(f==='inactivos' && c.activo==1)return false;
+        return true;
+    });
+}
+
+function renderizar(){
+    var lista=getCurrentList();
+    countEl.textContent=lista.length+' cajero'+(lista.length===1?'':'s');
+    tbody.innerHTML='';
+    emptyEl.style.display=lista.length?'none':'block';
+    lista.forEach(function(c){
+        var tr=document.createElement('tr');
+
+        var tdNombre=document.createElement('td');
+        tdNombre.textContent=c.nombre;
+        tr.appendChild(tdNombre);
+
+        var tdEstado=document.createElement('td');
+        var chipEstado=document.createElement('span');
+        chipEstado.className='chip '+(c.activo==1?'chip-activo':'chip-inactivo');
+        chipEstado.textContent=c.activo==1?'Activo':'Inactivo';
+        tdEstado.appendChild(chipEstado);
+        tr.appendChild(tdEstado);
+
+        var tdCaja=document.createElement('td');
+        var chipCaja=document.createElement('span');
+        chipCaja.className='chip '+(c.caja_abierta==1?'chip-activo':'chip-inactivo');
+        chipCaja.textContent=c.caja_abierta==1?'Abierta':'-';
+        tdCaja.appendChild(chipCaja);
+        tr.appendChild(tdCaja);
+
+        var tdAlta=document.createElement('td');
+        tdAlta.textContent=(c.fecha_alta||'').substring(0,10);
+        tr.appendChild(tdAlta);
+
+        var tdAcciones=document.createElement('td');
+        tdAcciones.className='actions';
+
+        var btnEdit=document.createElement('button');
+        btnEdit.className='btn btn-primary btn-sm';
+        btnEdit.textContent='Editar';
+        btnEdit.addEventListener('click',function(){abrirModal(c);});
+        tdAcciones.appendChild(btnEdit);
+
+        var btnEstado=document.createElement('button');
+        btnEstado.className='btn '+(c.activo==1?'btn-danger':'btn-success')+' btn-sm';
+        btnEstado.textContent=c.activo==1?'Dar de baja':'Reactivar';
+        btnEstado.addEventListener('click',function(){cambiarEstado(c);});
+        tdAcciones.appendChild(btnEstado);
+
+        tr.appendChild(tdAcciones);
+        tbody.appendChild(tr);
+    });
+}
+
+function abrirModal(cajero){
+    editandoId=cajero?cajero.id:null;
+    document.getElementById('modalTitulo').textContent=cajero?'Editar Cajero':'Nuevo Cajero';
+    document.getElementById('pinHint').textContent=cajero
+        ?'Dejar vacio para mantener el PIN actual.'
+        :'Entre 4 y 6 digitos. Nunca se muestra guardado.';
+    document.getElementById('pinConfirmHint').textContent=cajero
+        ?'Solo si cambia el PIN.'
+        :'Repita el PIN para evitar errores de tipeo.';
+    nombreInput.value=cajero?cajero.nombre:'';
+    pinInput.value='';
+    pinConfirmInput.value='';
+    pinInput.type='password';
+    pinConfirmInput.type='password';
+    btnVerPin.textContent='Ver';
+    modal.classList.add('open');
+    nombreInput.focus();
+}
+
+function cerrarModal(){
+    modal.classList.remove('open');
+    editandoId=null;
+    nombreInput.value='';
+    pinInput.value='';
+    pinConfirmInput.value='';
+    pinInput.type='password';
+    pinConfirmInput.type='password';
+    btnVerPin.textContent='Ver';
+}
+
+function guardar(){
+    var nombre=nombreInput.value.trim();
+    var pin=pinInput.value.trim();
+    var pinConfirm=pinConfirmInput.value.trim();
+
+    if(nombre===''){
+        showToast('El nombre es obligatorio',true);
+        nombreInput.focus();
+        return;
+    }
+    if(pin!=='' && !/^\d{4,6}$/.test(pin)){
+        showToast('El PIN debe tener entre 4 y 6 digitos',true);
+        pinInput.focus();
+        return;
+    }
+    if(editandoId===null && pin===''){
+        showToast('Ingrese un PIN de 4 a 6 digitos',true);
+        pinInput.focus();
+        return;
+    }
+    if(pin!=='' && pin!==pinConfirm){
+        showToast('Los PIN no coinciden',true);
+        pinConfirmInput.focus();
+        return;
+    }
+    if(pin==='' && pinConfirm!==''){
+        showToast('Ingrese el PIN para confirmarlo',true);
+        pinInput.focus();
+        return;
+    }
+
+    var payload=editandoId===null
+        ?{accion:'crear',nombre:nombre,pin:pin}
+        :{accion:'editar',id:editandoId,nombre:nombre,pin:pin};
+
+    fetch('../backend/cajeros_api.php',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(payload)
+    })
+    .then(function(r){return r.json();})
+    .then(function(resp){
+        if(resp.success){
+            showToast(resp.message||'Guardado');
+            cerrarModal();
+            cargar();
+        }else{
+            showToast(resp.message||'Error al guardar',true);
+        }
+    })
+    .catch(function(){showToast('Error de conexion',true);});
+}
+
+function cambiarEstado(cajero){
+    var baja=cajero.activo==1;
+    if(baja && !confirm('Dar de baja al cajero "'+cajero.nombre+'"? Conservara su historial.'))return;
+    if(!baja && !confirm('Reactivar al cajero "'+cajero.nombre+'"?'))return;
+
+    fetch('../backend/cajeros_api.php',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({accion:'cambiar_estado',id:cajero.id,activo:baja?0:1})
+    })
+    .then(function(r){return r.json();})
+    .then(function(resp){
+        if(resp.success){showToast(resp.message||'Estado actualizado');cargar();}
+        else{showToast(resp.message||'Error al cambiar estado',true);}
+    })
+    .catch(function(){showToast('Error de conexion',true);});
+}
+
+search.addEventListener('input',renderizar);
+filtroEstado.addEventListener('change',renderizar);
+document.getElementById('btnNuevo').addEventListener('click',function(){abrirModal(null);});
+document.getElementById('btnRecargar').addEventListener('click',cargar);
+document.getElementById('btnAyuda').addEventListener('click',function(){window.open('helpcajeros.html','ventana_ayuda_cajeros');});
+document.getElementById('btnVolver').addEventListener('click',function(){window.location.href='menu.html';});
+document.getElementById('btnCancelar').addEventListener('click',cerrarModal);
+document.getElementById('btnGuardar').addEventListener('click',guardar);
+btnVerPin.addEventListener('click',function(){
+    var mostrar=pinInput.type==='password';
+    pinInput.type=mostrar?'text':'password';
+    pinConfirmInput.type=mostrar?'text':'password';
+    btnVerPin.textContent=mostrar?'Ocultar':'Ver';
+});
+modal.addEventListener('click',function(e){if(e.target===modal)cerrarModal();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))cerrarModal();});
+nombreInput.addEventListener('keydown',function(e){if(e.key==='Enter')guardar();});
+pinInput.addEventListener('keydown',function(e){if(e.key==='Enter')guardar();});
+pinConfirmInput.addEventListener('keydown',function(e){if(e.key==='Enter')guardar();});
+[pinInput,pinConfirmInput].forEach(function(inp){
+    inp.addEventListener('focus',function(){this.select();});
+    inp.addEventListener('keydown',function(e){if(e.key==='Delete'){this.value='';}});
+});
+
+cargar();
+</script>
+</body>
+</html>

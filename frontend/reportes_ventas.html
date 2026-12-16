@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+    <title>Reportes de Ventas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --info: #0891b2;
+        }
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #f1f5f9; padding: 20px; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .card-header { background: white; border-bottom: 1px solid #e2e8f0; font-weight: 600; }
+        .stat-card { padding: 20px; text-align: center; }
+        .stat-card .number { font-size: 2rem; font-weight: 700; }
+        .stat-card .label { color: #64748b; font-size: 0.875rem; }
+        .stat-card.cash { border-left: 4px solid var(--success); }
+        .stat-card.credit { border-left: 4px solid var(--warning); }
+        .stat-card.total { border-left: 4px solid var(--primary); }
+        .stat-card.avg { border-left: 4px solid var(--info); }
+        .table th { background: #f8fafc; font-weight: 600; font-size: 0.875rem; }
+        .badge-cash { background: #dcfce7; color: #166534; }
+        .badge-credit { background: #fef3c7; color: #92400e; }
+        .filter-bar { background: white; padding: 15px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .chart-container { position: relative; height: 300px; }
+        canvas { max-height: 300px; }
+        .btn-primary { background: var(--primary); border-color: var(--primary); }
+        .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <h4 class="mb-4"><i class="bi bi-graph-up"></i> Reportes de Ventas</h4>
+        
+        <!-- Filtros -->
+        <div class="filter-bar">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label">Desde</label>
+                    <input type="date" id="fecha_desde" class="form-control" value="2026-09-01" lang="es">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Hasta</label>
+                    <input type="date" id="fecha_hasta" class="form-control" value="2026-09-09" lang="es">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Forma de Pago</label>
+                    <select id="forma_pago" class="form-select">
+                        <option value="todos">Todos</option>
+                        <option value="contado">Contado</option>
+                        <option value="credito">Credito</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Producto</label>
+                    <select id="producto_filtro" class="form-select">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" onclick="cargarReporte()">
+                        <i class="bi bi-search"></i> Generar
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary w-100" onclick="exportarExcel()">
+                        <i class="bi bi-file-earmark-excel"></i> Exportar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjetas de resumen -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card total">
+                    <div class="number" id="total_ventas">Gs. 0</div>
+                    <div class="label">Total Ventas</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card cash">
+                    <div class="number text-success" id="total_contado">Gs. 0</div>
+                    <div class="label">Contado</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card credit">
+                    <div class="number text-warning" id="total_credito">Gs. 0</div>
+                    <div class="label">Credito</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card avg">
+                    <div class="number text-info" id="promedio">Gs. 0</div>
+                    <div class="label">Promedio por Factura</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadisticas secundarias -->
+        <div class="row mb-4">
+            <div class="col-md-2">
+                <div class="card p-3 text-center">
+                    <div class="fs-4 fw-bold" id="cant_facturas">0</div>
+                    <div class="text-muted small">Facturas</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card p-3 text-center">
+                    <div class="fs-4 fw-bold" id="facturas_contado">0</div>
+                    <div class="text-muted small">Facturas Contado</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card p-3 text-center">
+                    <div class="fs-4 fw-bold" id="facturas_credito">0</div>
+                    <div class="text-muted small">Facturas Credito</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card p-3 text-center">
+                    <div class="fs-4 fw-bold" id="total_exenta">Gs. 0</div>
+                    <div class="text-muted small">Exenta</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card p-3 text-center">
+                    <div class="fs-4 fw-bold" id="iva10">Gs. 0</div>
+                    <div class="text-muted small">IVA 10%</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card p-3 text-center">
+                    <div class="fs-4 fw-bold" id="iva5">Gs. 0</div>
+                    <div class="text-muted small">IVA 5%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Grafico de ventas diarias -->
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header">Ventas por Periodo</div>
+                    <div class="card-body">
+                        <canvas id="chartVentas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grafico de forma de pago -->
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header">Contado vs Credito</div>
+                    <div class="card-body">
+                        <canvas id="chartFormaPago"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Top productos -->
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">Top Productos Mas Vendidos</div>
+                    <div class="card-body">
+                        <canvas id="chartTopProductos"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de top productos -->
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">Detalle Top Productos</div>
+                    <div class="card-body" style="max-height: 350px; overflow-y: auto;">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Producto</th>
+                                    <th class="text-end">Unidades</th>
+                                    <th class="text-end">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaTopProductos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detalle de facturas -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Detalle de Facturas</span>
+                <span class="badge bg-secondary" id="countFacturas">0 facturas</span>
+            </div>
+            <div class="card-body">
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-sm table-hover">
+                        <thead class="sticky-top bg-white">
+                            <tr>
+                                <th>Nro Factura</th>
+                                <th>Fecha</th>
+                                <th>Boleta</th>
+                                <th>Cliente</th>
+                                <th>Forma Pago</th>
+                                <th class="text-end">IVA 10%</th>
+                                <th class="text-end">IVA 5%</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaFacturas"></tbody>
+                    </table>
+                </div>
+                <!-- Paginacion -->
+                <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+                    <div class="text-muted" id="infoPaginacion">Mostrando 0 de 0 registros</div>
+                    <nav>
+                        <ul class="pagination mb-0" id="paginacion"></ul>
+                    </nav>
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="text-muted">Mostrar:</label>
+                        <select id="registrosPorPagina" class="form-select form-select-sm" style="width: 80px;" onchange="cambiarPagina(1)">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100" selected>100</option>
+                        </select>
+                        <label class="text-muted">registros</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let chartVentas, chartFormaPago, chartTopProductos;
+        let todasLasFacturas = [];
+        let paginaActual = 1;
+
+        function formatNumber(num) {
+            return new Intl.NumberFormat('es-PY').format(Math.round(num));
+        }
+
+        function formatCurrency(num) {
+            return 'Gs. ' + formatNumber(num);
+        }
+
+        async function cargarReporte() {
+            const fechaDesde = document.getElementById('fecha_desde').value;
+            const fechaHasta = document.getElementById('fecha_hasta').value;
+            const formaPago = document.getElementById('forma_pago').value;
+
+            try {
+                // Cargar resumen
+                const resResumen = await fetch(`../backend/reporte_ventas.php?fecha_desde=${fechaDesde}&fecha_hasta=${fechaHasta}&forma_pago=${formaPago}&accion=resumen`);
+                const dataResumen = await resResumen.json();
+                actualizarResumen(dataResumen);
+
+                // Cargar graficos
+                const resGrafico = await fetch(`../backend/reporte_ventas.php?fecha_desde=${fechaDesde}&fecha_hasta=${fechaHasta}&accion=grafico`);
+                const dataGrafico = await resGrafico.json();
+                actualizarGraficos(dataGrafico, dataResumen.ventas_diarias);
+
+                // Cargar detalle
+                const resDetalle = await fetch(`../backend/reporte_ventas.php?fecha_desde=${fechaDesde}&fecha_hasta=${fechaHasta}&forma_pago=${formaPago}&accion=detalle`);
+                const dataDetalle = await resDetalle.json();
+                todasLasFacturas = dataDetalle.facturas || [];
+                paginaActual = 1;
+                renderizarTablaFacturas();
+
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function actualizarResumen(data) {
+            const r = data.resumen;
+            document.getElementById('total_ventas').textContent = formatCurrency(r.total_ventas);
+            document.getElementById('total_contado').textContent = formatCurrency(r.total_contado);
+            document.getElementById('total_credito').textContent = formatCurrency(r.total_credito);
+            document.getElementById('promedio').textContent = formatCurrency(r.promedio_factura);
+            document.getElementById('cant_facturas').textContent = r.cantidad_facturas;
+            document.getElementById('facturas_contado').textContent = r.facturas_contado;
+            document.getElementById('facturas_credito').textContent = r.facturas_credito;
+            document.getElementById('total_exenta').textContent = formatCurrency(r.total_exenta);
+            document.getElementById('iva10').textContent = formatCurrency(r.iva10);
+            document.getElementById('iva5').textContent = formatCurrency(r.iva5);
+
+            // Top productos tabla
+            let html = '';
+            data.top_productos.forEach((p, i) => {
+                html += `<tr>
+                    <td>${i + 1}</td>
+                    <td>${p.PRODUCTO}</td>
+                    <td class="text-end">${formatNumber(p.UNIDADES_VENDIDAS)}</td>
+                    <td class="text-end">${formatCurrency(p.MONTO_TOTAL)}</td>
+                </tr>`;
+            });
+            document.getElementById('tablaTopProductos').innerHTML = html;
+        }
+
+        function actualizarGraficos(data, ventasDiarias) {
+            // Grafico de ventas diarias
+            const ctxVentas = document.getElementById('chartVentas').getContext('2d');
+            if (chartVentas) chartVentas.destroy();
+            
+            const labels = ventasDiarias.map(v => v.FECHA);
+            const valores = ventasDiarias.map(v => parseFloat(v.total_ventas));
+            
+            chartVentas = new Chart(ctxVentas, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Ventas (Gs.)',
+                        data: valores,
+                        backgroundColor: 'rgba(37, 99, 235, 0.8)',
+                        borderColor: 'rgba(37, 99, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            // Grafico de forma de pago
+            const ctxForma = document.getElementById('chartFormaPago').getContext('2d');
+            if (chartFormaPago) chartFormaPago.destroy();
+            
+            const formaPagoData = data.por_forma_pago;
+            chartFormaPago = new Chart(ctxForma, {
+                type: 'doughnut',
+                data: {
+                    labels: formaPagoData.map(f => f.FORMA_PAGO),
+                    datasets: [{
+                        data: formaPagoData.map(f => parseFloat(f.total)),
+                        backgroundColor: ['#16a34a', '#f59e0b']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            // Grafico top productos
+            const ctxTop = document.getElementById('chartTopProductos').getContext('2d');
+            if (chartTopProductos) chartTopProductos.destroy();
+            
+            chartTopProductos = new Chart(ctxTop, {
+                type: 'bar',
+                data: {
+                    labels: data.top_10_productos.map(p => p.PRODUCTO?.substring(0, 20) || ''),
+                    datasets: [{
+                        label: 'Unidades',
+                        data: data.top_10_productos.map(p => parseFloat(p.UNIDADES)),
+                        backgroundColor: 'rgba(8, 145, 178, 0.8)'
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderizarTablaFacturas() {
+            const total = todasLasFacturas.length;
+            const porPagina = parseInt(document.getElementById('registrosPorPagina').value);
+            const totalPaginas = Math.ceil(total / porPagina);
+            
+            if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+            if (paginaActual < 1) paginaActual = 1;
+            
+            const inicio = (paginaActual - 1) * porPagina;
+            const fin = Math.min(inicio + porPagina, total);
+            const datosPagina = todasLasFacturas.slice(inicio, fin);
+
+            let html = '';
+            datosPagina.forEach(f => {
+                const badgeClass = f.FORMA_PAGO === 'CREDITO' ? 'badge-credit' : 'badge-cash';
+                html += `<tr>
+                    <td>${f.MOVIFACT}</td>
+                    <td>${f.FECHA}</td>
+                    <td>${f.BOLETA}</td>
+                    <td>${f.CLIENTE_NOMBRE}</td>
+                    <td><span class="badge ${badgeClass}">${f.FORMA_PAGO}</span></td>
+                    <td class="text-end">${formatCurrency(f.IVA10 || 0)}</td>
+                    <td class="text-end">${formatCurrency(f.IVA5 || 0)}</td>
+                    <td class="text-end fw-bold">${formatCurrency(f.TOTAL)}</td>
+                </tr>`;
+            });
+            document.getElementById('tablaFacturas').innerHTML = html;
+            document.getElementById('countFacturas').textContent = total + ' facturas';
+
+            // Info paginacion
+            document.getElementById('infoPaginacion').textContent = 
+                `Mostrando ${total > 0 ? inicio + 1 : 0} de ${fin} de ${total} registros`;
+
+            // Renderizar paginacion
+            renderizarPaginacion(totalPaginas);
+        }
+
+        function renderizarPaginacion(totalPaginas) {
+            const paginacion = document.getElementById('paginacion');
+            if (totalPaginas <= 1) {
+                paginacion.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            
+            // Boton Anterior
+            html += `<li class="page-item ${paginaActual === 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" onclick="cambiarPagina(${paginaActual - 1}); return false;">Anterior</a>
+            </li>`;
+
+            // Numeros de pagina
+            let paginas = [];
+            if (totalPaginas <= 7) {
+                for (let i = 1; i <= totalPaginas; i++) paginas.push(i);
+            } else {
+                paginas.push(1);
+                if (paginaActual > 3) paginas.push('...');
+                for (let i = Math.max(2, paginaActual - 1); i <= Math.min(totalPaginas - 1, paginaActual + 1); i++) {
+                    paginas.push(i);
+                }
+                if (paginaActual < totalPaginas - 2) paginas.push('...');
+                paginas.push(totalPaginas);
+            }
+
+            paginas.forEach(p => {
+                if (p === '...') {
+                    html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                } else {
+                    html += `<li class="page-item ${p === paginaActual ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="cambiarPagina(${p}); return false;">${p}</a>
+                    </li>`;
+                }
+            });
+
+            // Boton Siguiente
+            html += `<li class="page-item ${paginaActual === totalPaginas ? 'disabled' : ''}">
+                <a class="page-link" href="#" onclick="cambiarPagina(${paginaActual + 1}); return false;">Siguiente</a>
+            </li>`;
+
+            paginacion.innerHTML = html;
+        }
+
+        function cambiarPagina(pagina) {
+            paginaActual = pagina;
+            renderizarTablaFacturas();
+        }
+
+        function exportarExcel() {
+            const table = document.getElementById('tablaFacturas');
+            let csv = 'Nro Factura,Fecha,Boleta,Cliente,Forma Pago,IVA 10%,IVA 5%,Total\n';
+            
+            const rows = table.querySelectorAll('tr');
+            rows.forEach(row => {
+                const cols = row.querySelectorAll('td, th');
+                const rowData = Array.from(cols).map(col => col.textContent.trim());
+                csv += rowData.join(',') + '\n';
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'reporte_ventas_' + document.getElementById('fecha_hasta').value + '.csv';
+            a.click();
+        }
+
+        // Cargar reporte al iniciar
+        cargarReporte();
+    </script>
+</body>
+</html>

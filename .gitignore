@@ -1,13 +1,19 @@
 producto.DBF
 test_gemini.py
+tests/test_gemini.py
 .gemini/
 imagen/
+assets/imagen/
 config.php
+backend/config.php
 *.log
 vfp9.iso
+tools/vfp9.iso
 cloudflared.exe
+tools/cloudflared.exe
 cloudflared_log.txt
-cloudflared.exe
- debug_215.php 
- debug_output.txt 
- vfp9.iso
+debug_215.php
+tests/debug_215.php
+debug_output.txt
+.env
+opencode.json

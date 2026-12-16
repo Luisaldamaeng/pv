@@ -27,8 +27,8 @@ def obtener_archivos_menu(menu_path):
             archivos.add(os.path.join(WORKSPACE_DIR, filename))
         elif clean_path.startswith('/libreta/'):
             filename = clean_path.replace('/libreta/', '')
-            parent_htdocs = os.path.abspath(os.path.join(WORKSPACE_DIR, '..'))
-            archivos.add(os.path.join(parent_htdocs, 'libreta', filename))
+            # Los archivos ahora estan en pv/, mantener compatibilidad
+            archivos.add(os.path.join(WORKSPACE_DIR, filename))
         elif not clean_path.startswith('http'):
             archivos.add(os.path.join(WORKSPACE_DIR, clean_path.lstrip('/')))
             

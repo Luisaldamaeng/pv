@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+  <link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Migrador Inteligente de DBF a MySQL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="../assets/js/select-on-focus.js"></script>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-color: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text-main: #111827;
+            --text-secondary: #4B5563;
+            --console-bg: #1F2937;
+            --console-text: #10B981;
+            --border: #E5E7EB;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            color: var(--text-main);
+        }
+
+        p.desc {
+            color: var(--text-secondary);
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        input[type="text"] {
+            padding: 0.875rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .action-area {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.875rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.4);
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background-color: #9CA3AF;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Spinner Animado */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        button.loading .spinner {
+            display: inline-block;
+        }
+
+        .console-container {
+            background-color: var(--console-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin-top: 2rem;
+        }
+
+        .console-header {
+            background-color: #111827;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background-color: #EF4444; }
+        .dot-yellow { background-color: #F59E0B; }
+        .dot-green { background-color: #10B981; }
+
+        .console-title {
+            color: #9CA3AF;
+            font-size: 0.875rem;
+            margin-left: 0.5rem;
+            font-family: monospace;
+        }
+
+        .console-output {
+            color: var(--console-text);
+            padding: 1.5rem;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            min-height: 100px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 0;
+            line-height: 1.5;
+        }
+        
+        /* Table Styles */
+        .step-2 {
+            display: none;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            padding-top: 2rem;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 2rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #F9FAFB;
+            padding: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .badge {
+            background-color: #EEF2FF;
+            color: var(--primary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        select.type-select {
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            width: 100%;
+            background-color: #fff;
+        }
+        
+        input.mysql-name {
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            width: 100%;
+        }
+
+        button.btn-blue {
+            background-color: #2563EB;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.4);
+        }
+        
+        button.btn-blue:hover {
+            background-color: #1D4ED8;
+        }
+
+        .preview-section {
+            display: none;
+            margin-top: 2.5rem;
+            border-top: 1px solid var(--border);
+            padding-top: 2rem;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Migrador DBF a MySQL Interactivo</h1>
+            <p class="desc">Define la ruta de tu DBF, revisa y ajusta la estructura, y luego migra los datos.</p>
+        </header>
+
+        <!-- PASO 1 -->
+        <div id="step-1">
+            <div class="input-group">
+                <label for="dbf-name">Ruta o Nombre de la tabla DBF (Doble clic para explorar):</label>
+                <input type="text" id="dbf-name" title="Doble clic para abrir el explorador de archivos" placeholder="Ej. C:\xampp\htdocs\busqueda\tablas\clientes.dbf o simplemente clientes">
+            </div>
+            <div class="input-group">
+                <label for="dbf-select">Seleccionar tabla DBF:</label>
+                <select id="dbf-select" style="padding: 0.875rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; width: 100%; font-family: 'Inter', sans-serif;">
+                    <!-- Options will be populated dynamically -->
+                </select>
+                <script>
+                    // Fetch DBF file list from server and populate combobox
+                    async function loadDbfOptions() {
+                        try {
+                            const response = await fetch('../backend/list_dbf_files.php');
+                            if (!response.ok) throw new Error('Network response was not ok');
+                            const files = await response.json();
+                            const select = document.getElementById('dbf-select');
+                            // Clear existing options
+                            select.innerHTML = '<option value="">-- Selecciona una tabla DBF --</option>';
+                            files.forEach(f => {
+                                const opt = document.createElement('option');
+                                opt.value = 'C:\\xampp\\htdocs\\personal\\tablas\\' + f;
+                                opt.textContent = f;
+                                select.appendChild(opt);
+                            });
+                        } catch (e) {
+                            console.error('Error loading DBF list:', e);
+                            logConsole('Error al cargar la lista de tablas DBF.', 'error');
+                        }
+                    }
+                    window.addEventListener('DOMContentLoaded', loadDbfOptions);
+                    // Sync selection to input field
+                    document.getElementById('dbf-select').addEventListener('change', function() {
+                        if (this.value) {
+                            document.getElementById('dbf-name').value = this.value;
+                        }
+                    });
+                </script>
+            </div>
+
+            <div class="action-area" style="justify-content: flex-start; gap: 12px;">
+                <button id="btn-cargar">
+                    <span class="spinner"></span>
+                    <span id="btn-cargar-text">Cargar Estructura</span>
+                </button>
+                <button id="btn-desplegar" class="btn-blue">
+                    <span class="spinner"></span>
+                    <span id="btn-desplegar-text">Desplegar</span>
+                </button>
+            </div>
+
+            <!-- SECCIÓN: CONSULTAR TABLA MYSQL -->
+            <div id="mysql-consult-section" style="margin-top: 2rem; border-top: 1px dashed var(--border); padding-top: 1.5rem; animation: fadeIn 0.3s ease-in-out;">
+                <div class="input-group">
+                    <label for="mysql-table-select">Consultar Estructura de Tabla MySQL en `pv`:</label>
+                    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                        <select id="mysql-table-select" style="padding: 0.875rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; flex-grow: 1; min-width: 200px; font-family: 'Inter', sans-serif; background-color: #fff; cursor: pointer; transition: border-color 0.2s;">
+                            <option value="">-- Selecciona una tabla existente --</option>
+                        </select>
+                        <span style="color: var(--text-secondary); font-weight: 500;">o</span>
+                        <input type="text" id="mysql-table-input" placeholder="Escribe el nombre de la tabla..." style="padding: 0.875rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; width: 250px; font-family: 'Inter', sans-serif; transition: border-color 0.2s;">
+                    </div>
+                </div>
+                
+                <div class="action-area" style="justify-content: flex-start; gap: 12px; margin-bottom: 0;">
+                    <button id="btn-desplegar-mysql" style="background-color: #10B981; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4);">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 4px;">
+                            <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m.5-5v1.5a.5.5 0 0 1-1 0V11h-1.5a.5.5 0 0 1 0-1H12v-1.5a.5.5 0 0 1 1 0V10h1.5a.5.5 0 0 1 0 1z"/>
+                            <path d="M12.096 6.223A4.92 4.92 0 0 0 13 5.698V7c0 .289-.213.654-.753 1.007a4.49 4.49 0 0 1 1.253.993c.338-.287.5-.569.5-.828V3.5c0-1.105-1.79-2-4-2s-4 .895-4 2V7c0 .822 1 1.488 2.223 1.838a4.9 4.9 0 0 1 .15-.722C5.394 7.747 5 7.4 5 7c0-.289.213-.654.753-1.007a4.49 4.49 0 0 1 1.253-.993C7.344 5.287 7.5 5.569 7.5 5.828V7.5a4.5 4.5 0 0 1 4.596-1.277zM5 11c0-.289.213-.654.753-1.007a4.49 4.49 0 0 1 1.253-.993C7.344 8.713 7.5 8.995 7.5 9.254V11a4.5 4.5 0 0 1 4.596-1.277c-.015.176-.041.348-.077.514A8.7 8.7 0 0 1 10 11c-2.21 0-4-.895-4-2v2c0 .259-.162.541-.5.828a4.5 4.5 0 0 1-1.253-.993C4.213 11.654 4 11.289 4 11zm1.223-2.162A4.9 4.9 0 0 1 6.373 8.12a8.7 8.7 0 0 1-.373.056v-.002z"/>
+                        </svg>
+                        <span class="spinner"></span>
+                        <span id="btn-desplegar-mysql-text">Ver Estructura MySQL</span>
+                    </button>
+                    <button id="btn-ver-datos-mysql" class="btn-blue" style="background-color: #2563EB; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.4);">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 4px;">
+                            <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
+                            <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/>
+                        </svg>
+                        <span class="spinner"></span>
+                        <span id="btn-ver-datos-mysql-text">Ver Datos MySQL</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PASO 2 -->
+        <div id="step-2" class="step-2">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+                <h2 style="font-size: 1.25rem; font-weight: 600; margin: 0;">Estructura de la Tabla</h2>
+                <button id="btn-convert-integers" style="background-color: #4F46E5; color: white; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 500; border-radius: 6px; box-shadow: none; display: flex; align-items: center; gap: 6px; border: none; cursor: pointer; transition: background-color 0.2s;">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M11.5 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L11 2.707V14.5a.5.5 0 0 0 .5.5m-7-14a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L4 13.293V1.5a.5.5 0 0 1 .5-.5"/>
+                    </svg>
+                    Convertir Numéricos Enteros a INT
+                </button>
+            </div>
+            
+            <div class="input-group" style="margin-bottom: 1.5rem; max-width: 400px;">
+                <label for="mysql-table-name">Nombre de la Tabla en MySQL:</label>
+                <input type="text" id="mysql-table-name" value="">
+            </div>
+            
+            <div class="table-container">
+                <table id="structure-table">
+                    <thead>
+                        <tr>
+                            <th>Campo DBF</th>
+                            <th>Tipo DBF</th>
+                            <th>Nombre MySQL</th>
+                            <th>Tipo MySQL</th>
+                            <th style="text-align: center;">Llave (PK)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="structure-body">
+                        <!-- Llenado dinámicamente con JS -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="input-group" style="margin-bottom: 1.5rem; flex-direction: row; align-items: center; gap: 0.5rem; justify-content: flex-end;">
+                <input type="checkbox" id="overwrite-table" style="width: 18px; height: 18px; cursor: pointer;">
+                <label for="overwrite-table" style="font-weight: 600; cursor: pointer; color: #EF4444; margin: 0;">Sobrescribir tabla si ya existe (Precaución: Borra los datos previos)</label>
+            </div>
+            
+            <div class="action-area" style="justify-content: space-between; align-items: center;">
+                <button id="btn-edit-dbf" style="background-color: #F59E0B; color: #fff;">
+                    <span class="spinner"></span>
+                    <span id="btn-edit-dbf-text">Guardar Cambios en DBF Original</span>
+                </button>
+                <button id="btn-migrar" style="background-color: #10B981;">
+                    <span class="spinner"></span>
+                    <span id="btn-migrar-text">Ejecutar Migración a MySQL</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- PANEL DE ESTRUCTURA MYSQL (DINÁMICO) -->
+        <div id="mysql-structure-panel" style="display: none; margin-top: 2.5rem; border-top: 1px solid var(--border); padding-top: 2rem; animation: fadeIn 0.3s ease-in-out;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 12px;">
+                <h2 id="mysql-structure-title" style="font-size: 1.25rem; font-weight: 600; margin: 0; color: var(--text-main);">
+                    Estructura MySQL: <span id="current-mysql-table-name" style="color: var(--primary); font-family: monospace;">tabla</span>
+                </h2>
+                <button id="btn-copy-clipboard" style="background-color: #4F46E5; color: white; padding: 0.6rem 1.25rem; font-size: 0.875rem; font-weight: 600; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.4); display: flex; align-items: center; gap: 6px; border: none; cursor: pointer; transition: all 0.2s ease;">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+                        <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+                    </svg>
+                    <span id="btn-copy-text">Copiar Estructura</span>
+                </button>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr style="background-color: #F9FAFB;">
+                            <th style="padding: 1rem; font-weight: 600; color: var(--text-secondary); text-align: left; font-size: 0.875rem;">NOMBRE MYSQL</th>
+                            <th style="padding: 1rem; font-weight: 600; color: var(--text-secondary); text-align: left; font-size: 0.875rem;">TIPO MYSQL</th>
+                            <th style="padding: 1rem; font-weight: 600; color: var(--text-secondary); text-align: left; font-size: 0.875rem;">LONGITUD</th>
+                            <th style="padding: 1rem; font-weight: 600; color: var(--text-secondary); text-align: left; font-size: 0.875rem;">NULO</th>
+                            <th style="padding: 1rem; font-weight: 600; color: var(--text-secondary); text-align: left; font-size: 0.875rem;">LLAVE</th>
+                            <th style="padding: 1rem; font-weight: 600; color: var(--text-secondary); text-align: left; font-size: 0.875rem;">PREDETERMINADO</th>
+                            <th style="padding: 1rem; font-weight: 600; color: var(--text-secondary); text-align: left; font-size: 0.875rem;">EXTRA</th>
+                            <th style="padding: 1rem; font-weight: 600; color: var(--text-secondary); text-align: center; font-size: 0.875rem;">ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mysql-structure-body" style="font-family: 'Consolas', 'Monaco', monospace;">
+                        <!-- Se llena dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; margin-top: 1.5rem;">
+                <button id="btn-add-mysql-field" style="background-color: #10B981; color: white; padding: 0.75rem 1.5rem; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; transition: all 0.2s ease;">
+                    ➕ Agregar Nuevo Campo
+                </button>
+                <button id="btn-alter-mysql" style="background-color: #F59E0B; color: white; padding: 0.75rem 1.5rem; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s ease;">
+                    <span class="spinner"></span>
+                    <span id="btn-alter-mysql-text">Aplicar Cambios a MySQL</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- PANEL DE REGISTROS MYSQL -->
+        <div id="mysql-data-panel" style="display: none; margin-top: 2.5rem; border-top: 1px solid var(--border); padding-top: 2rem; animation: fadeIn 0.3s ease-in-out;">
+            <h2 style="font-size: 1.25rem; font-weight: 600; margin-top: 0; margin-bottom: 1.25rem; color: var(--text-main);">
+                Registros en MySQL: <span id="current-mysql-data-title" style="color: var(--primary); font-family: monospace;">tabla</span> (Primeros 100 registros)
+            </h2>
+            <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                <table id="mysql-data-table">
+                    <thead id="mysql-data-thead">
+                        <!-- Cabeceras dinámicas -->
+                    </thead>
+                    <tbody id="mysql-data-tbody">
+                        <!-- Filas dinámicas -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- VISTA PREVIA DE DATOS -->
+        <div id="preview-section" class="preview-section">
+            <h2 style="font-size: 1.25rem; font-weight: 600; margin-top: 0; margin-bottom: 1.25rem; color: var(--text-main);">
+                Vista Previa de los Datos (Primeros 15 registros)
+            </h2>
+            <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                <table id="preview-table">
+                    <thead id="preview-thead">
+                        <!-- Cabeceras dinámicas -->
+                    </thead>
+                    <tbody id="preview-tbody">
+                        <!-- Filas dinámicas -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="console-container">
+            <div class="console-header">
+                <div class="dot dot-red"></div>
+                <div class="dot dot-yellow"></div>
+                <div class="dot dot-green"></div>
+                <span class="console-title">Terminal</span>
+            </div>
+            <pre class="console-output" id="output">Esperando acciones...</pre>
+        </div>
+    </div>
+
+    <script>
+        const btnCargar = document.getElementById('btn-cargar');
+        const btnCargarText = document.getElementById('btn-cargar-text');
+        const btnDesplegar = document.getElementById('btn-desplegar');
+        const btnDesplegarText = document.getElementById('btn-desplegar-text');
+        const btnMigrar = document.getElementById('btn-migrar');
+        const btnMigrarText = document.getElementById('btn-migrar-text');
+        const btnEditDbf = document.getElementById('btn-edit-dbf');
+        const btnEditDbfText = document.getElementById('btn-edit-dbf-text');
+        const btnConvertIntegers = document.getElementById('btn-convert-integers');
+        
+        const dbfInput = document.getElementById('dbf-name');
+        const mysqlTableNameInput = document.getElementById('mysql-table-name');
+        
+        const step2 = document.getElementById('step-2');
+        const previewSection = document.getElementById('preview-section');
+        const previewThead = document.getElementById('preview-thead');
+        const previewTbody = document.getElementById('preview-tbody');
+        const structureBody = document.getElementById('structure-body');
+        const outputConsole = document.getElementById('output');
+        
+        // Elementos para Consultar Estructura MySQL
+        const selectMysqlTable = document.getElementById('mysql-table-select');
+        const inputMysqlTable = document.getElementById('mysql-table-input');
+        const btnDesplegarMysql = document.getElementById('btn-desplegar-mysql');
+        const btnDesplegarMysqlText = document.getElementById('btn-desplegar-mysql-text');
+        
+        // Elementos para Consultar Datos MySQL
+        const btnVerDatosMysql = document.getElementById('btn-ver-datos-mysql');
+        const btnVerDatosMysqlText = document.getElementById('btn-ver-datos-mysql-text');
+        const mysqlDataPanel = document.getElementById('mysql-data-panel');
+        const mysqlDataTitle = document.getElementById('current-mysql-data-title');
+        const mysqlDataThead = document.getElementById('mysql-data-thead');
+        const mysqlDataTbody = document.getElementById('mysql-data-tbody');
+        
+        const mysqlStructurePanel = document.getElementById('mysql-structure-panel');
+        const mysqlStructureBody = document.getElementById('mysql-structure-body');
+        const currentMysqlTableName = document.getElementById('current-mysql-table-name');
+        
+        const btnCopyClipboard = document.getElementById('btn-copy-clipboard');
+        const btnCopyText = document.getElementById('btn-copy-text');
+        
+        let currentStructure = [];
+        let currentMysqlFields = [];
+        
+        function logConsole(message, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            let color = 'var(--console-text)';
+            if (type === 'error') color = '#EF4444';
+            if (type === 'warning') color = '#FCD34D';
+            
+            outputConsole.innerHTML += `<span style="color: #6B7280;">[${time}]</span> <span style="color: ${color}">${message}</span>\n`;
+            outputConsole.scrollTop = outputConsole.scrollHeight;
+        }
+
+        // --- ACCIÓN: EXPLORAR ARCHIVO ---
+        dbfInput.addEventListener('dblclick', async () => {
+            logConsole('Abriendo explorador de archivos...', 'warning');
+            dbfInput.disabled = true;
+            btnCargar.disabled = true;
+            btnDesplegar.disabled = true;
+            
+            try {
+                const formData = new FormData();
+                formData.append('action', 'browse');
+                
+                const response = await fetch('../backend/ejecutar_migracion.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if(data.status === 'success' && data.path) {
+                    dbfInput.value = data.path;
+                    logConsole(`Archivo seleccionado: ${data.path}`);
+                } else if(data.status === 'error') {
+                    logConsole(`Explorador: ${data.message}`, 'info');
+                }
+            } catch(e) {
+                logConsole(`Error al abrir explorador: ${e.message}`, 'error');
+            } finally {
+                dbfInput.disabled = false;
+                btnCargar.disabled = false;
+                btnDesplegar.disabled = false;
+                dbfInput.focus();
+            }
+        });
+
+        // --- ACCIÓN: CONVERTIR ENTEROS A INT ---
+        btnConvertIntegers.addEventListener('click', () => {
+            if (!currentStructure || currentStructure.length === 0) {
+                alert('No hay estructura cargada para analizar.');
+                return;
+            }
+            
+            let count = 0;
+            const rows = document.querySelectorAll('#structure-body tr');
+            rows.forEach((tr, index) => {
+                const field = currentStructure[index];
+                const isNumeric = field.dbf_type === 'N' || field.dbf_type === 'I';
+                const hasNoDecimals = field.dbf_decimal === null || field.dbf_decimal === undefined || parseInt(field.dbf_decimal) === 0;
+                
+                if (isNumeric && hasNoDecimals) {
+                    const select = tr.querySelector('.type-select');
+                    
+                    if (select && select.value !== 'INT') {
+                        select.value = 'INT';
+                        select.dispatchEvent(new Event('change'));
+                        count++;
+                    }
+                }
+            });
+            
+            logConsole(`Conversión automática: Se cambiaron ${count} columnas numéricas enteras a 'INT' en MySQL.`, 'info');
+        });
+
+        // --- ACCIÓN: OBTENER ESTRUCTURA Y OPCIONALMENTE DATOS ---
+        async function cargarEstructuraYDatos(incluirDatos = false) {
+            const fileName = dbfInput.value.trim();
+            if (!fileName) {
+                alert('Por favor, ingresa la ruta o el nombre del archivo DBF.');
+                dbfInput.focus();
+                return;
+            }
+
+            const activeBtn = incluirDatos ? btnDesplegar : btnCargar;
+            const activeText = incluirDatos ? btnDesplegarText : btnCargarText;
+
+            // Deshabilitar controles para evitar clicks paralelos
+            btnCargar.disabled = true;
+            btnDesplegar.disabled = true;
+            activeBtn.classList.add('loading');
+            activeText.innerText = "Cargando...";
+            
+            logConsole(`Solicitando estructura ${incluirDatos ? 'y datos de vista previa ' : ''}para: ${fileName}`, 'warning');
+            step2.style.display = 'none';
+            previewSection.style.display = 'none';
+
+            try {
+                const formData = new FormData();
+                formData.append('action', 'get_structure');
+                formData.append('file', fileName);
+                if (incluirDatos) {
+                    formData.append('include_data', 'true');
+                }
+
+                const response = await fetch('../backend/ejecutar_migracion.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    logConsole(`Estructura leída exitosamente. ${data.fields.length} campos encontrados.`);
+                    mysqlTableNameInput.value = data.table_name;
+                    currentStructure = data.fields;
+                    renderTable(data.fields);
+                    step2.style.display = 'block';
+                    
+                    if (incluirDatos && data.preview_data && data.preview_data.length > 0) {
+                        renderPreviewTable(data.preview_data);
+                        previewSection.style.display = 'block';
+                        logConsole(`Vista previa de datos cargada. ${data.preview_data.length} registros mostrados.`);
+                    } else if (incluirDatos) {
+                        logConsole(`El archivo DBF está vacío o no contiene registros para mostrar en la vista previa.`, 'warning');
+                    }
+                } else {
+                    logConsole(`Error: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                logConsole(`Error de conexión: ${error.message}`, 'error');
+            } finally {
+                btnCargar.disabled = false;
+                btnDesplegar.disabled = false;
+                activeBtn.classList.remove('loading');
+                btnCargarText.innerText = "Recargar Estructura";
+                btnDesplegarText.innerText = "Desplegar";
+            }
+        }
+
+        // Generar la tabla de vista previa de registros
+        function renderPreviewTable(previewData) {
+            previewThead.innerHTML = '';
+            previewTbody.innerHTML = '';
+            
+            if (previewData.length === 0) return;
+            
+            // Obtener nombres de columnas
+            const colNames = Object.keys(previewData[0]);
+            
+            // Generar headers
+            const trHead = document.createElement('tr');
+            colNames.forEach(col => {
+                const th = document.createElement('th');
+                th.innerText = col;
+                th.style.padding = '0.75rem';
+                th.style.fontSize = '0.8rem';
+                trHead.appendChild(th);
+            });
+            previewThead.appendChild(trHead);
+            
+            // Generar filas
+            previewData.forEach(row => {
+                const trRow = document.createElement('tr');
+                colNames.forEach(col => {
+                    const td = document.createElement('td');
+                    td.innerText = row[col] !== null && row[col] !== undefined ? row[col] : '';
+                    td.style.padding = '0.75rem';
+                    td.style.fontSize = '0.85rem';
+                    td.style.whiteSpace = 'nowrap';
+                    trRow.appendChild(td);
+                });
+                previewTbody.appendChild(trRow);
+            });
+        }
+
+        btnCargar.addEventListener('click', () => cargarEstructuraYDatos(false));
+        btnDesplegar.addEventListener('click', () => cargarEstructuraYDatos(true));
+
+        // Generar tipos de datos MySQL comunes para el select
+        const commonTypes = [
+            "INT", "BIGINT", "TINYINT(1)",
+            "VARCHAR(50)", "VARCHAR(100)", "VARCHAR(255)", 
+            "TEXT", "LONGTEXT",
+            "DECIMAL(10,2)", "DECIMAL(15,4)", "FLOAT", "DOUBLE",
+            "DATE", "DATETIME"
+        ];
+
+        function renderTable(fields) {
+            structureBody.innerHTML = '';
+            fields.forEach((field, index) => {
+                const tr = document.createElement('tr');
+                
+                // Tipo DBF original visual
+                let dbfTypeDisplay = field.dbf_type;
+                if(field.dbf_length) dbfTypeDisplay += ` (${field.dbf_length}`;
+                if(field.dbf_decimal) dbfTypeDisplay += `,${field.dbf_decimal}`;
+                if(field.dbf_length) dbfTypeDisplay += ')';
+                
+                // Validar si el tipo sugerido está en la lista común, si no lo agregamos temporalmente al html
+                let optionsHtml = '';
+                let foundMatch = false;
+                
+                commonTypes.forEach(t => {
+                    const selected = (t === field.mysql_type) ? 'selected' : '';
+                    if(selected) foundMatch = true;
+                    optionsHtml += `<option value="${t}" ${selected}>${t}</option>`;
+                });
+                
+                if(!foundMatch) {
+                    optionsHtml = `<option value="${field.mysql_type}" selected>${field.mysql_type}</option>` + optionsHtml;
+                }
+
+                tr.innerHTML = `
+                    <td><input type="text" class="dbf-name" data-index="${index}" value="${field.dbf_name}" style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-family: 'Inter', sans-serif; width: 100%;"></td>
+                    <td>
+  <select class="dbf-type-select" data-index="${index}" style="padding:0.5rem; border:1px solid var(--border); border-radius:6px; font-family:'Inter',sans-serif; width:100%;">
+    <option value="${field.dbf_type}" selected>${field.dbf_type}</option>
+    <option value="C">C (Character)</option>
+    <option value="N">N (Numeric)</option>
+    <option value="D">D (Date)</option>
+    <option value="L">L (Logical)</option>
+    <option value="M">M (Memo)</option>
+  </select>
+</td>
+                    <td><input type="text" class="mysql-name" data-index="${index}" value="${field.mysql_name}"></td>
+                    <td>
+                        <select class="type-select" data-index="${index}">
+                            ${optionsHtml}
+                            <option value="CUSTOM">-- Personalizado --</option>
+                        </select>
+                        <input type="text" class="custom-type-input" data-index="${index}" style="display:none; margin-top:5px; width:100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; box-sizing: border-box;" placeholder="Ej. DECIMAL(8,3)">
+                    </td>
+                    <td style="text-align: center;">
+                        <input type="checkbox" class="mysql-pk" data-index="${index}" ${field.is_pk ? 'checked' : ''} style="width: 18px; height: 18px; cursor: pointer;">
+                    </td>
+                `;
+                structureBody.appendChild(tr);
+            });
+            
+            // Añadir eventos a los selects
+            document.querySelectorAll('.type-select').forEach(select => {
+                select.addEventListener('change', (e) => {
+                    const idx = e.target.getAttribute('data-index');
+                    const customInput = document.querySelector(`.custom-type-input[data-index="${idx}"]`);
+                    if(e.target.value === 'CUSTOM') {
+                        customInput.style.display = 'block';
+                        customInput.focus();
+                    } else {
+                        customInput.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // --- ACCIÓN: GUARDAR CAMBIOS DBF ORIGINAL ---
+        btnEditDbf.addEventListener('click', async () => {
+            const edits = [];
+            document.querySelectorAll('#structure-body tr').forEach((tr, idx) => {
+                const originalName = currentStructure[idx].dbf_name;
+                const newNameInput = tr.querySelector('.dbf-name');
+                const newName = newNameInput.value.trim().toUpperCase();
+                
+                if(originalName !== newName) {
+                    edits.push({ old_name: originalName, new_name: newName });
+                }
+            });
+            
+            if (edits.length === 0) {
+                alert('No se ha cambiado ningún nombre de columna.');
+                return;
+            }
+            
+            if (!confirm(`Estás a punto de alterar permanentemente el archivo DBF original, renombrando ${edits.length} columnas. Se creará un respaldo (.bak). ¿Deseas continuar?`)) {
+                return;
+            }
+
+            btnEditDbf.disabled = true;
+            btnEditDbf.classList.add('loading');
+            btnEditDbfText.innerText = "Guardando...";
+            logConsole(`Iniciando modificación del DBF original...`, 'warning');
+
+            try {
+                const formData = new FormData();
+                formData.append('action', 'edit_dbf_header');
+                formData.append('file', dbfInput.value.trim());
+                formData.append('edits', JSON.stringify(edits));
+
+                const response = await fetch('../backend/ejecutar_migracion.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    logConsole(`Éxito: ${data.message}`, 'info');
+                    alert('Cambios guardados en el DBF original.');
+                    btnCargar.click(); // Recargar la estructura
+                } else {
+                    logConsole(`Error al guardar DBF: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                logConsole(`Error Fatal: ${error.message}`, 'error');
+            } finally {
+                btnEditDbf.disabled = false;
+                btnEditDbf.classList.remove('loading');
+                btnEditDbfText.innerText = "Guardar Cambios en DBF Original";
+            }
+        });
+
+        // --- ACCIÓN: EJECUTAR MIGRACIÓN ---
+        btnMigrar.addEventListener('click', async () => {
+            // Recopilar estructura actualizada
+            const updatedStructure = [];
+            let valid = true;
+            
+            document.querySelectorAll('#structure-body tr').forEach((tr, idx) => {
+                const originalName = currentStructure[idx].dbf_name;
+                const newNameInput = tr.querySelector('.mysql-name');
+                const typeSelect = tr.querySelector('.type-select');
+                const customTypeInput = tr.querySelector('.custom-type-input');
+                const pkCheckbox = tr.querySelector('.mysql-pk');
+                
+                const newName = newNameInput.value.trim();
+                if(!newName) valid = false;
+                
+                let newType = typeSelect.value;
+                if(newType === 'CUSTOM') {
+                    newType = customTypeInput.value.trim();
+                    if(!newType) valid = false;
+                }
+                
+                updatedStructure.push({
+                    dbf_name: originalName,
+                    mysql_name: newName,
+                    mysql_type: newType,
+                    is_pk: pkCheckbox ? pkCheckbox.checked : false
+                });
+            });
+            
+            if (!valid) {
+                alert('Por favor, asegúrate de que todos los campos MySQL tengan un nombre y un tipo definido.');
+                return;
+            }
+            
+            const finalTableName = mysqlTableNameInput.value.trim();
+            if(!finalTableName){
+                alert('El nombre de la tabla no puede estar vacío.');
+                return;
+            }
+
+            btnMigrar.disabled = true;
+            btnMigrar.classList.add('loading');
+            btnMigrarText.innerText = "Migrando...";
+            logConsole(`Iniciando creación de tabla y migración de datos hacia \`${finalTableName}\`...`, 'warning');
+
+            try {
+                const formData = new FormData();
+                formData.append('action', 'migrate');
+                formData.append('file', dbfInput.value.trim());
+                formData.append('table_name', finalTableName);
+                formData.append('structure', JSON.stringify(updatedStructure));
+                
+                const overwriteCheck = document.getElementById('overwrite-table');
+                if (overwriteCheck && overwriteCheck.checked) {
+                    formData.append('overwrite', 'true');
+                }
+
+                const response = await fetch('../backend/ejecutar_migracion.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    logConsole(`Éxito: ${data.message}`, 'info');
+                    alert('Migración completada con éxito.');
+                } else {
+                    logConsole(`Error de Migración: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                logConsole(`Error Fatal: ${error.message}`, 'error');
+            } finally {
+                btnMigrar.disabled = false;
+                btnMigrar.classList.remove('loading');
+                btnMigrarText.innerText = "Ejecutar Migración";
+            }
+        });
+
+        // --- MÓDULO INTERACTIVO DE CONSULTA MYSQL (PV) ---
+
+        // Cargar las tablas de MySQL existentes al iniciar la página
+        async function cargarTablasMysql() {
+            try {
+                const formData = new FormData();
+                formData.append('action', 'get_mysql_tables');
+                
+                const response = await fetch('../backend/ejecutar_migracion.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success' && data.tables) {
+                    selectMysqlTable.innerHTML = '<option value="">-- Selecciona una tabla existente --</option>';
+                    data.tables.forEach(table => {
+                        const opt = document.createElement('option');
+                        opt.value = table;
+                        opt.innerText = table;
+                        selectMysqlTable.appendChild(opt);
+                    });
+                    logConsole(`Tablas de MySQL cargadas: ${data.tables.length} tablas disponibles.`);
+                } else {
+                    logConsole(`No se pudieron cargar las tablas MySQL: ${data.message}`, 'warning');
+                }
+            } catch (e) {
+                logConsole(`Error de red al listar tablas MySQL: ${e.message}`, 'error');
+            }
+        }
+
+        // Sincronizar select con input de texto
+        selectMysqlTable.addEventListener('change', () => {
+            if (selectMysqlTable.value) {
+                inputMysqlTable.value = selectMysqlTable.value;
+            }
+        });
+
+        // Desplegar Estructura de Tabla MySQL
+        btnDesplegarMysql.addEventListener('click', async () => {
+            const tableName = inputMysqlTable.value.trim();
+            if (!tableName) {
+                alert('Por favor, selecciona o escribe el nombre de la tabla MySQL.');
+                inputMysqlTable.focus();
+                return;
+            }
+            
+            btnDesplegarMysql.disabled = true;
+            btnDesplegarMysql.classList.add('loading');
+            btnDesplegarMysqlText.innerText = "Consultando...";
+            mysqlStructurePanel.style.display = 'none';
+            
+            logConsole(`Consultando estructura de tabla MySQL: \`${tableName}\`...`, 'warning');
+            
+            try {
+                const formData = new FormData();
+                formData.append('action', 'get_mysql_structure');
+                formData.append('file', tableName); // Reutilizamos 'file' para el nombre de la tabla
+                
+                const response = await fetch('../backend/ejecutar_migracion.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    logConsole(`Estructura de \`${tableName}\` recuperada exitosamente.`);
+                    currentMysqlTableName.innerText = data.table_name;
+                    currentMysqlFields = data.fields;
+                    
+                    // Renderizar filas de estructura al estilo de la imagen
+                    mysqlStructureBody.innerHTML = '';
+                    data.fields.forEach(f => {
+                        const tr = document.createElement('tr');
+                        
+                        const keyBadge = f.key ? `<span class="badge" style="background-color: #FEE2E2; color: #EF4444; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px;">${f.key}</span>` : '';
+                        const defaultVal = f.default !== null && f.default !== undefined ? f.default : '';
+                        
+                        let baseType = f.type;
+                        let fieldLength = '';
+                        const typeMatch = f.type.match(/^([a-zA-Z0-9_]+)(?:\(([^)]+)\))?(.*)$/i);
+                        if (typeMatch) {
+                            baseType = (typeMatch[1] + (typeMatch[3] || '')).trim();
+                            fieldLength = typeMatch[2] || '';
+                        }
+                        
+                        let optionsHtml = '';
+                        let foundMatch = false;
+                        commonTypes.forEach(t => {
+                            const isMatch = (t.toLowerCase() === baseType.toLowerCase()); 
+                            const selected = isMatch ? 'selected' : '';
+                            if(selected) foundMatch = true;
+                            optionsHtml += `<option value="${t}" ${selected}>${t}</option>`;
+                        });
+                        if(!foundMatch) {
+                            optionsHtml = `<option value="${baseType}" selected>${baseType}</option>` + optionsHtml;
+                        }
+
+                        const isNullChecked = f.null === 'YES' ? 'checked' : '';
+                        const isPkChecked = f.key === 'PRI' ? 'checked' : '';
+                        
+                        tr.innerHTML = `
+                            <td style="padding: 0.75rem;">
+                                <input type="hidden" class="mysql-old-name" value="${f.field}">
+                                <input type="text" class="mysql-new-name" value="${f.field}" style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-family: 'Inter', sans-serif; width: 90%; font-weight: 500;">
+                            </td>
+                            <td style="padding: 0.75rem;">
+                                <select class="mysql-type-select" style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-family: 'Inter', sans-serif; width: 95%;">
+                                    ${optionsHtml}
+                                    <option value="CUSTOM">-- Personalizado --</option>
+                                </select>
+                                <input type="text" class="mysql-custom-type" style="display:none; margin-top:5px; width:95%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; box-sizing: border-box;" placeholder="Ej. DECIMAL(8,3)">
+                            </td>
+                            <td style="padding: 0.75rem;">
+                                <input type="text" class="mysql-type-length" value="${fieldLength}" style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-family: 'Inter', sans-serif; width: 80px;" placeholder="Ej. 255">
+                            </td>
+                            <td style="padding: 0.75rem; text-align: center;">
+                                <input type="checkbox" class="mysql-is-null" ${isNullChecked} style="width: 18px; height: 18px; cursor: pointer;">
+                            </td>
+                            <td style="padding: 0.75rem; text-align: center;">
+                                <input type="checkbox" class="mysql-is-pk" ${isPkChecked} style="width: 18px; height: 18px; cursor: pointer;">
+                            </td>
+                            <td style="padding: 0.75rem; color: var(--text-secondary); font-size: 0.85rem;">${defaultVal}</td>
+                            <td style="padding: 0.75rem; font-size: 0.85rem; color: #8B5CF6;">${f.extra}</td>
+                            <td style="padding: 0.75rem; text-align: center;"></td>
+                        `;
+                        mysqlStructureBody.appendChild(tr);
+                    });
+                    
+                    // Manejar añadir fila de nuevo campo
+                    const btnAddField = document.getElementById('btn-add-mysql-field');
+                    btnAddField.onclick = () => {
+                        const tr = document.createElement('tr');
+                        let optionsHtml = '';
+                        commonTypes.forEach(t => {
+                            optionsHtml += `<option value="${t}">${t}</option>`;
+                        });
+                        tr.innerHTML = `
+                            <td style="padding: 0.75rem;">
+                                <input type="hidden" class="mysql-old-name" value="">
+                                <input type="text" class="mysql-new-name" value="nuevo_campo" style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-family: 'Inter', sans-serif; width: 90%; font-weight: 500;">
+                            </td>
+                            <td style="padding: 0.75rem;">
+                                <select class="mysql-type-select" style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-family: 'Inter', sans-serif; width: 95%;">
+                                    ${optionsHtml}
+                                    <option value="CUSTOM">-- Personalizado --</option>
+                                </select>
+                                <input type="text" class="mysql-custom-type" style="display:none; margin-top:5px; width:95%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; box-sizing: border-box;" placeholder="Ej. DECIMAL(8,3)">
+                            </td>
+                            <td style="padding: 0.75rem;">
+                                <input type="text" class="mysql-type-length" value="255" style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-family: 'Inter', sans-serif; width: 80px;" placeholder="Ej. 255">
+                            </td>
+                            <td style="padding: 0.75rem; text-align: center;">
+                                <input type="checkbox" class="mysql-is-null" checked style="width: 18px; height: 18px; cursor: pointer;">
+                            </td>
+                            <td style="padding: 0.75rem; text-align: center;">
+                                <input type="checkbox" class="mysql-is-pk" style="width: 18px; height: 18px; cursor: pointer;">
+                            </td>
+                            <td style="padding: 0.75rem; color: var(--text-secondary); font-size: 0.85rem;"></td>
+                            <td style="padding: 0.75rem; font-size: 0.85rem; color: #8B5CF6;"></td>
+                            <td style="padding: 0.75rem; text-align: center;">
+                                <button class="btn-delete-row" onclick="this.closest('tr').remove()" style="background: none; border: none; cursor: pointer; color: #EF4444; font-size: 1.25rem;" title="Eliminar fila">🗑️</button>
+                            </td>
+                        `;
+                        mysqlStructureBody.appendChild(tr);
+                        
+                        const newSelect = tr.querySelector('.mysql-type-select');
+                        newSelect.addEventListener('change', (e) => {
+                            const customInput = e.target.nextElementSibling;
+                            if(e.target.value === 'CUSTOM') {
+                                customInput.style.display = 'block';
+                                customInput.focus();
+                            } else {
+                                customInput.style.display = 'none';
+                            }
+                        });
+                    };
+                    
+                    // Eventos para el select de MySQL
+                    document.querySelectorAll('#mysql-structure-body .mysql-type-select').forEach(select => {
+                        select.addEventListener('change', (e) => {
+                            const customInput = e.target.nextElementSibling;
+                            if(e.target.value === 'CUSTOM') {
+                                customInput.style.display = 'block';
+                                customInput.focus();
+                            } else {
+                                customInput.style.display = 'none';
+                            }
+                        });
+                    });
+                    
+                    mysqlStructurePanel.style.display = 'block';
+                    mysqlStructurePanel.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    logConsole(`Error: ${data.message}`, 'error');
+                    alert(`No se pudo obtener la estructura: ${data.message}`);
+                }
+            } catch (e) {
+                logConsole(`Error de red: ${e.message}`, 'error');
+            } finally {
+                btnDesplegarMysql.disabled = false;
+                btnDesplegarMysql.classList.remove('loading');
+                btnDesplegarMysqlText.innerText = "Ver Estructura MySQL";
+            }
+        });
+
+        // Desplegar Datos de Tabla MySQL
+        btnVerDatosMysql.addEventListener('click', async () => {
+            const tableName = inputMysqlTable.value.trim();
+            if (!tableName) {
+                alert('Por favor, selecciona o escribe el nombre de la tabla MySQL.');
+                inputMysqlTable.focus();
+                return;
+            }
+            
+            btnVerDatosMysql.disabled = true;
+            btnVerDatosMysql.classList.add('loading');
+            btnVerDatosMysqlText.innerText = "Consultando...";
+            mysqlDataPanel.style.display = 'none';
+            
+            logConsole(`Consultando registros de la tabla MySQL: \`${tableName}\`...`, 'warning');
+            
+            try {
+                const formData = new FormData();
+                formData.append('action', 'get_mysql_data');
+                formData.append('file', tableName);
+                
+                const response = await fetch('../backend/ejecutar_migracion.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    logConsole(`Registros de \`${tableName}\` recuperados exitosamente.`);
+                    mysqlDataTitle.innerText = data.table_name;
+                    
+                    mysqlDataThead.innerHTML = '';
+                    mysqlDataTbody.innerHTML = '';
+                    
+                    if (data.data && data.data.length > 0) {
+                        // Obtener nombres de columnas
+                        const colNames = Object.keys(data.data[0]);
+                        
+                        // Generar headers
+                        const trHead = document.createElement('tr');
+                        
+                        // Agregar header de acción primero (izquierda)
+                        const thAction = document.createElement('th');
+                        thAction.innerText = 'ACCIONES';
+                        thAction.style.padding = '0.75rem';
+                        thAction.style.fontSize = '0.8rem';
+                        thAction.style.textAlign = 'center';
+                        trHead.appendChild(thAction);
+                        
+                        colNames.forEach(col => {
+                            const th = document.createElement('th');
+                            th.innerText = col;
+                            th.style.padding = '0.75rem';
+                            th.style.fontSize = '0.8rem';
+                            trHead.appendChild(th);
+                        });
+                        
+                        mysqlDataThead.appendChild(trHead);
+                        
+                        // Generar filas
+                        data.data.forEach(row => {
+                            const trRow = document.createElement('tr');
+                            trRow.setAttribute('data-original', JSON.stringify(row));
+                            
+                            // Agregar botones de accion primero (izquierda)
+                            const tdAction = document.createElement('td');
+                            tdAction.style.textAlign = 'center';
+                            tdAction.style.padding = '0.75rem';
+                            tdAction.style.whiteSpace = 'nowrap';
+                            
+                            const btnEdit = document.createElement('button');
+                            btnEdit.innerHTML = '✏️';
+                            btnEdit.style.background = '#2563EB';
+                            btnEdit.style.color = 'white';
+                            btnEdit.style.padding = '4px 8px';
+                            btnEdit.style.border = 'none';
+                            btnEdit.style.borderRadius = '4px';
+                            btnEdit.style.cursor = 'pointer';
+                            btnEdit.style.marginRight = '4px';
+                            btnEdit.title = 'Editar este registro';
+                            btnEdit.onclick = () => editMysqlRecord(trRow, tableName, colNames);
+                            tdAction.appendChild(btnEdit);
+                            
+                            const btnDel = document.createElement('button');
+                            btnDel.innerHTML = '🗑️';
+                            btnDel.style.background = '#EF4444';
+                            btnDel.style.color = 'white';
+                            btnDel.style.padding = '4px 8px';
+                            btnDel.style.border = 'none';
+                            btnDel.style.borderRadius = '4px';
+                            btnDel.style.cursor = 'pointer';
+                            btnDel.title = 'Eliminar este registro';
+                            btnDel.onclick = () => deleteMysqlRecord(tableName, row);
+                            tdAction.appendChild(btnDel);
+                            
+                            trRow.appendChild(tdAction);
+                            
+                            colNames.forEach(col => {
+                                const td = document.createElement('td');
+                                td.innerText = row[col] !== null && row[col] !== undefined ? row[col] : '';
+                                td.style.padding = '0.75rem';
+                                td.style.fontSize = '0.85rem';
+                                td.style.whiteSpace = 'nowrap';
+                                td.setAttribute('data-col', col);
+                                trRow.appendChild(td);
+                            });
+                            
+                            mysqlDataTbody.appendChild(trRow);
+                        });
+                        
+                        mysqlDataPanel.style.display = 'block';
+                        mysqlDataPanel.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                        logConsole(`La tabla \`${tableName}\` está vacía o no tiene registros.`, 'warning');
+                        alert(`La tabla \`${tableName}\` está vacía o no tiene registros.`);
+                    }
+                } else {
+                    logConsole(`Error: ${data.message}`, 'error');
+                    alert(`No se pudieron obtener los registros: ${data.message}`);
+                }
+            } catch (e) {
+                logConsole(`Error de red: ${e.message}`, 'error');
+            } finally {
+                btnVerDatosMysql.disabled = false;
+                btnVerDatosMysql.classList.remove('loading');
+                btnVerDatosMysqlText.innerText = "Ver Datos MySQL";
+            }
+        });
+
+        // Copiar estructura al portapapeles
+        btnCopyClipboard.addEventListener('click', async () => {
+            if (!currentMysqlFields || currentMysqlFields.length === 0) {
+                alert('No hay estructura que copiar.');
+                return;
+            }
+            
+            // Generar formato limpio: campo tipo
+            let textToCopy = '';
+            currentMysqlFields.forEach(f => {
+                textToCopy += `${f.field} ${f.type}\n`;
+            });
+            
+            // Generar query SQL CREATE TABLE comentada para valor agregado
+            const tableName = currentMysqlTableName.innerText;
+            let sqlToCopy = `/* Estructura de tabla: ${tableName} */\n`;
+            sqlToCopy += `CREATE TABLE \`${tableName}\` (\n`;
+            const colsSql = currentMysqlFields.map(f => {
+                let colStr = `  \`${f.field}\` ${f.type}`;
+                if (f.null === 'NO') colStr += ' NOT NULL';
+                if (f.default !== null && f.default !== undefined && f.default !== '') {
+                    colStr += ` DEFAULT '${f.default}'`;
+                }
+                if (f.extra) colStr += ` ${f.extra}`;
+                return colStr;
+            });
+            sqlToCopy += colsSql.join(',\n') + '\n);';
+            
+            const fullCopyText = `${textToCopy}\n/* --- SCRIPT SQL DE CREACIÓN --- */\n${sqlToCopy}`;
+            
+            try {
+                await navigator.clipboard.writeText(fullCopyText);
+                
+                // Efecto visual premium
+                const originalText = btnCopyText.innerText;
+                btnCopyText.innerText = "¡Copiado! ✅";
+                btnCopyClipboard.style.backgroundColor = "#10B981";
+                btnCopyClipboard.style.boxShadow = "0 4px 6px -1px rgba(16, 185, 129, 0.4)";
+                
+                logConsole("Estructura de tabla copiada al portapapeles.");
+                
+                setTimeout(() => {
+                    btnCopyText.innerText = originalText;
+                    btnCopyClipboard.style.backgroundColor = "#4F46E5";
+                    btnCopyClipboard.style.boxShadow = "0 4px 6px -1px rgba(79, 70, 229, 0.4)";
+                }, 2000);
+            } catch (err) {
+                logConsole(`Error al copiar al portapapeles: ${err.message}`, 'error');
+                alert('Ocurrió un error al copiar la estructura.');
+            }
+        });
+
+        // Eliminar registro MySQL
+        async function deleteMysqlRecord(tableName, rowData) {
+            if (!confirm('¿Estás seguro de que deseas eliminar este registro?')) return;
+            
+            logConsole(`Eliminando registro de \`${tableName}\`...`, 'warning');
+            try {
+                const formData = new FormData();
+                formData.append('action', 'delete_mysql_record');
+                formData.append('table_name', tableName);
+                formData.append('record_data', JSON.stringify(rowData));
+
+                const response = await fetch('../backend/ejecutar_migracion.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    logConsole(`Registro eliminado con éxito.`);
+                    document.getElementById('btn-ver-datos-mysql').click(); // Recargar datos
+                } else {
+                    logConsole(`Error al eliminar: ${data.message}`, 'error');
+                    alert(`Error al eliminar: ${data.message}`);
+                }
+            } catch(e) {
+                logConsole(`Error de red: ${e.message}`, 'error');
+            }
+        }
+
+        // Editar registro MySQL
+        let editingRow = null;
+        let originalData = null;
+        
+        function editMysqlRecord(trRow, tableName, colNames) {
+            // Si ya hay una fila editando, restaurarla
+            if (editingRow) {
+                cancelEdit();
+            }
+            
+            editingRow = trRow;
+            originalData = JSON.parse(trRow.getAttribute('data-original'));
+            
+            // Cambiar boton edit a save
+            const tdAction = trRow.querySelector('td');
+            const btnEdit = tdAction.querySelector('button');
+            btnEdit.innerHTML = '💾';
+            btnEdit.style.background = '#10B981';
+            btnEdit.title = 'Guardar cambios';
+            btnEdit.onclick = () => saveEditMysqlRecord(trRow, tableName, colNames);
+            
+            // Agregar boton cancelar
+            const btnCancel = document.createElement('button');
+            btnCancel.innerHTML = '❌';
+            btnCancel.style.background = '#6B7280';
+            btnCancel.style.color = 'white';
+            btnCancel.style.padding = '4px 8px';
+            btnCancel.style.border = 'none';
+            btnCancel.style.borderRadius = '4px';
+            btnCancel.style.cursor = 'pointer';
+            btnCancel.style.marginLeft = '4px';
+            btnCancel.title = 'Cancelar edicion';
+            btnCancel.onclick = () => cancelEdit();
+            tdAction.appendChild(btnCancel);
+            
+            // Hacer celdas editables
+            const cells = trRow.querySelectorAll('td[data-col]');
+            cells.forEach(td => {
+                const col = td.getAttribute('data-col');
+                const valor = originalData[col] !== null && originalData[col] !== undefined ? originalData[col] : '';
+                
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = valor;
+                input.style.width = '100%';
+                input.style.padding = '4px';
+                input.style.border = '2px solid #2563EB';
+                input.style.borderRadius = '4px';
+                input.style.fontSize = '0.85rem';
+                input.style.boxSizing = 'border-box';
+                
+                td.textContent = '';
+                td.appendChild(input);
+            });
+            
+            // Focus primer input
+            const firstInput = trRow.querySelector('td[data-col] input');
+            if (firstInput) firstInput.focus();
+        }
+        
+        function cancelEdit() {
+            if (!editingRow) return;
+            
+            // Restaurar celdas
+            const cells = editingRow.querySelectorAll('td[data-col]');
+            cells.forEach(td => {
+                const col = td.getAttribute('data-col');
+                const valor = originalData[col] !== null && originalData[col] !== undefined ? originalData[col] : '';
+                td.textContent = valor;
+            });
+            
+            // Restaurar botones
+            const tdAction = editingRow.querySelector('td');
+            const btnEdit = tdAction.querySelector('button');
+            btnEdit.innerHTML = '✏️';
+            btnEdit.style.background = '#2563EB';
+            btnEdit.title = 'Editar este registro';
+            const tableName = document.getElementById('mysql-table-input').value.trim();
+            const colNames = Array.from(document.querySelectorAll('#mysql-data-thead th')).slice(1).map(th => th.innerText);
+            btnEdit.onclick = () => editMysqlRecord(editingRow, tableName, colNames);
+            
+            // Remover boton cancelar
+            const btnCancel = tdAction.querySelectorAll('button')[1];
+            if (btnCancel) btnCancel.remove();
+            
+            editingRow = null;
+            originalData = null;
+        }
+        
+        async function saveEditMysqlRecord(trRow, tableName, colNames) {
+            const newData = {};
+            const cells = trRow.querySelectorAll('td[data-col]');
+            cells.forEach(td => {
+                const col = td.getAttribute('data-col');
+                const input = td.querySelector('input');
+                newData[col] = input ? input.value.trim() : td.textContent.trim();
+            });
+            
+            logConsole(`Actualizando registro en \`${tableName}\`...`, 'warning');
+            
+            try {
+                const formData = new FormData();
+                formData.append('action', 'update_mysql_record');
+                formData.append('table_name', tableName);
+                formData.append('record_data', JSON.stringify({original: originalData, new: newData}));
+
+                const response = await fetch('../backend/ejecutar_migracion.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    logConsole(`Registro actualizado con éxito.`);
+                    document.getElementById('btn-ver-datos-mysql').click(); // Recargar datos
+                } else {
+                    logConsole(`Error al actualizar: ${data.message}`, 'error');
+                    alert(`Error al actualizar: ${data.message}`);
+                }
+            } catch(e) {
+                logConsole(`Error de red: ${e.message}`, 'error');
+            }
+            
+            editingRow = null;
+            originalData = null;
+        }
+
+        // Lógica de Modificar MySQL
+        const btnAlterMysql = document.getElementById('btn-alter-mysql');
+        const btnAlterMysqlText = document.getElementById('btn-alter-mysql-text');
+        
+        if (btnAlterMysql) {
+            btnAlterMysql.addEventListener('click', async () => {
+                const updatedStructure = [];
+                let valid = true;
+                
+                document.querySelectorAll('#mysql-structure-body tr').forEach(tr => {
+                    const oldName = tr.querySelector('.mysql-old-name').value;
+                    const newName = tr.querySelector('.mysql-new-name').value.trim();
+                    const typeSelect = tr.querySelector('.mysql-type-select');
+                    const customTypeInput = tr.querySelector('.mysql-custom-type');
+                    const isNull = tr.querySelector('.mysql-is-null').checked;
+                    const isPk = tr.querySelector('.mysql-is-pk').checked;
+                    
+                    if(!newName) valid = false;
+                    
+                    let newType = typeSelect.value;
+                    if(newType === 'CUSTOM') {
+                        newType = customTypeInput.value.trim();
+                        if(!newType) valid = false;
+                    } else {
+                        const lenInput = tr.querySelector('.mysql-type-length');
+                        if (lenInput) {
+                            const len = lenInput.value.trim();
+                            if (len) {
+                                newType = newType.replace(/\([^)]*\)/, '');
+                                const spaceIdx = newType.indexOf(' ');
+                                if (spaceIdx !== -1) {
+                                    newType = newType.substring(0, spaceIdx) + '(' + len + ')' + newType.substring(spaceIdx);
+                                } else {
+                                    newType = newType + '(' + len + ')';
+                                }
+                            }
+                        }
+                    }
+                    
+                    updatedStructure.push({
+                        old_name: oldName,
+                        new_name: newName,
+                        type: newType,
+                        is_null: isNull,
+                        is_pk: isPk
+                    });
+                });
+                
+                if (!valid) {
+                    alert('Asegúrate de que todos los campos tengan nombre y tipo.');
+                    return;
+                }
+                
+                const tableName = currentMysqlTableName.innerText;
+                
+                btnAlterMysql.disabled = true;
+                btnAlterMysql.classList.add('loading');
+                btnAlterMysqlText.innerText = "Guardando...";
+                logConsole(`Iniciando modificación de la tabla MySQL \`${tableName}\`...`, 'warning');
+
+                try {
+                    const formData = new FormData();
+                    formData.append('action', 'alter_mysql_table');
+                    formData.append('table_name', tableName);
+                    formData.append('structure', JSON.stringify(updatedStructure));
+
+                    const response = await fetch('../backend/ejecutar_migracion.php', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await response.json();
+
+                    if (data.status === 'success') {
+                        logConsole(`Éxito: ${data.message}`, 'info');
+                        alert('Cambios aplicados exitosamente en MySQL.');
+                        btnDesplegarMysql.click(); // Recargar la estructura
+                    } else {
+                        logConsole(`Error al modificar MySQL: ${data.message}`, 'error');
+                    }
+                } catch (error) {
+                    logConsole(`Error Fatal: ${error.message}`, 'error');
+                } finally {
+                    btnAlterMysql.disabled = false;
+                    btnAlterMysql.classList.remove('loading');
+                    btnAlterMysqlText.innerText = "Aplicar Cambios a MySQL";
+                }
+            });
+        }
+
+        // Cargar tablas de MySQL automáticamente al cargar la página
+        cargarTablasMysql();
+    </script>
+</body>
+
+</html>

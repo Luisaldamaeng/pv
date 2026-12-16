@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+    <title>Reporte de Credito</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #2563eb; --warning: #f59e0b; --success: #16a34a; }
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #f1f5f9; padding: 20px; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .stat-card { padding: 20px; text-align: center; }
+        .stat-card .number { font-size: 1.8rem; font-weight: 700; }
+        .stat-card .label { color: #64748b; font-size: 0.875rem; }
+        .stat-card.pendiente { border-left: 4px solid var(--warning); }
+        .stat-card.pagado { border-left: 4px solid var(--success); }
+        .stat-card.total { border-left: 4px solid var(--primary); }
+        .badge-pendiente { background: #fef3c7; color: #92400e; }
+        .badge-pagado { background: #dcfce7; color: #166534; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <h4 class="mb-4">Reporte de Credito</h4>
+        
+        <!-- Filtros -->
+        <div class="card mb-4 p-3">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label">Desde</label>
+                    <input type="date" id="fecha_desde" class="form-control" value="2026-09-01" lang="es" onchange="cargarReporte()">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Hasta</label>
+                    <input type="date" id="fecha_hasta" class="form-control" value="2026-09-09" lang="es" onchange="cargarReporte()">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Estado</label>
+                    <select id="estado" class="form-select" onchange="cargarReporte()">
+                        <option value="todos">Todos</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="pagado">Pagado</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" onclick="cargarReporte()">Generar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumen -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card total">
+                    <div class="number" id="totalOtorgado">Gs. 0</div>
+                    <div class="label">Total Otorgado</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card pagado">
+                    <div class="number text-success" id="totalPagado">Gs. 0</div>
+                    <div class="label">Total Pagado</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card pendiente">
+                    <div class="number text-warning" id="totalPendiente">Gs. 0</div>
+                    <div class="label">Pendiente de Cobro</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="number text-info" id="cantCreditos">0</div>
+                    <div class="label">Creditos Totales</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Creditos por cliente -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">Creditos por Cliente</div>
+                    <div class="card-body">
+                        <canvas id="chartClientes"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">Resumen por Cliente</div>
+                    <div class="card-body" style="max-height: 350px; overflow-y: auto;">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Concepto</th>
+                                    <th class="text-end">Creditos</th>
+                                    <th class="text-end">Total</th>
+                                    <th class="text-end">Pendiente</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaClientes"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detalle de creditos -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Detalle de Creditos</span>
+                <span class="badge bg-secondary" id="countCreditos">0 creditos</span>
+            </div>
+            <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                <table class="table table-sm table-hover">
+                    <thead class="sticky-top bg-white">
+                        <tr>
+                            <th>ID Libreta</th>
+                            <th>Nro Factura</th>
+                            <th>Fecha</th>
+                            <th>Concepto</th>
+                            <th>Cantidad (Cant)</th>
+                            <th class="text-end">Monto</th>
+                            <th class="text-end">Pagado</th>
+                            <th class="text-end">Pendiente</th>
+                            <th>Estado</th>
+                            <th>Metodo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaCreditos"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let chartClientes;
+
+        function formatNumber(num) {
+            return new Intl.NumberFormat('es-PY').format(Math.round(num));
+        }
+
+        function formatCurrency(num) {
+            return 'Gs. ' + formatNumber(num);
+        }
+
+        async function cargarReporte() {
+            const fechaDesde = document.getElementById('fecha_desde').value;
+            const fechaHasta = document.getElementById('fecha_hasta').value;
+            const estado = document.getElementById('estado').value;
+
+            try {
+                // Resumen
+                const resResumen = await fetch(`../backend/reporte_credito.php?fecha_desde=${fechaDesde}&fecha_hasta=${fechaHasta}&estado=${estado}&accion=resumen`);
+                const dataResumen = await resResumen.json();
+                actualizarResumen(dataResumen);
+
+                // Detalle
+                const resDetalle = await fetch(`../backend/reporte_credito.php?fecha_desde=${fechaDesde}&fecha_hasta=${fechaHasta}&estado=${estado}&accion=detalle`);
+                const dataDetalle = await resDetalle.json();
+                actualizarTablaCreditos(dataDetalle.creditos);
+
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function actualizarResumen(data) {
+            const r = data.resumen;
+            document.getElementById('totalOtorgado').textContent = formatCurrency(r.total_otorgado || 0);
+            document.getElementById('totalPagado').textContent = formatCurrency(r.total_pagado || 0);
+            document.getElementById('totalPendiente').textContent = formatCurrency(r.total_pendiente || 0);
+            document.getElementById('cantCreditos').textContent = r.total_creditos || 0;
+
+            // Tabla de clientes
+            let html = '';
+            (data.por_cliente || []).forEach(c => {
+                html += `<tr>
+                    <td>${c.CLIENTE_NOMBRE}</td>
+                    <td class="text-end">${c.CANTIDAD_CREDITOS}</td>
+                    <td class="text-end">${formatCurrency(c.MONTO_TOTAL)}</td>
+                    <td class="text-end">${formatCurrency(c.SALDO_PENDIENTE)}</td>
+                </tr>`;
+            });
+            document.getElementById('tablaClientes').innerHTML = html;
+
+            // Grafico de clientes
+            const ctx = document.getElementById('chartClientes').getContext('2d');
+            if (chartClientes) chartClientes.destroy();
+            
+            const clientes = data.por_cliente || [];
+            chartClientes = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: clientes.map(c => c.CLIENTE_NOMBRE),
+                    datasets: [{
+                        label: 'Total Credito',
+                        data: clientes.map(c => parseFloat(c.MONTO_TOTAL)),
+                        backgroundColor: 'rgba(245, 158, 11, 0.8)'
+                    }, {
+                        label: 'Pendiente',
+                        data: clientes.map(c => parseFloat(c.SALDO_PENDIENTE)),
+                        backgroundColor: 'rgba(220, 38, 38, 0.8)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function actualizarTablaCreditos(creditos) {
+            let html = '';
+            (creditos || []).forEach(c => {
+                const estado = c.estado || c.ESTADO || '-';
+                const badgeClass = estado === 'pagado' ? 'badge-pagado' : 'badge-pendiente';
+                const concepto = c.concepto || c.CONCEPTO || '-';
+                const cantidad = c.cantidad || c.CANTIDAD || '-';
+                const movifact = c.movifact || c.MOVIFACT || '-';
+                const metodo = c.metodo_pago || c.METODO_PAGO || '-';
+                html += `<tr>
+                    <td>${c.LIBRETA_ID}</td>
+                    <td>${movifact}</td>
+                    <td>${c.FECHA}</td>
+                    <td>${concepto}</td>
+                    <td>${cantidad}</td>
+                    <td class="text-end">${formatCurrency(c.MONTO_TOTAL)}</td>
+                    <td class="text-end text-success">${formatCurrency(c.TOTAL_PAGADO)}</td>
+                    <td class="text-end text-warning">${formatCurrency(c.SALDO_PENDIENTE)}</td>
+                    <td><span class="badge ${badgeClass}">${estado}</span></td>
+                    <td>${metodo}</td>
+                </tr>`;
+            });
+            document.getElementById('tablaCreditos').innerHTML = html;
+            document.getElementById('countCreditos').textContent = (creditos || []).length + ' creditos';
+        }
+
+        // Cargar reporte al iniciar
+        cargarReporte();
+    </script>
+</body>
+</html>

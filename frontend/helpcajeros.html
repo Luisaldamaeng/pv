@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ayuda - Cajeros y Caja</title>
+<link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#00216e;
+  --primary-container:#0033a0;
+  --on-primary:#ffffff;
+  --secondary:#5b5f62;
+  --surface:#f6faff;
+  --surface-container-lowest:#ffffff;
+  --surface-container-low:#ecf5fe;
+  --on-surface:#141d23;
+  --on-surface-variant:#444653;
+  --outline-variant:#c4c5d5;
+  --error:#ba1a1a;
+  --error-container:#ffdad6;
+  --on-error-container:#93000a;
+  --success-container:#e6f6ea;
+  --on-success-container:#004a16;
+  --radius:8px;
+  --radius-lg:16px;
+  --radius-full:9999px;
+  --shadow-card:0px 4px 20px rgba(0,0,0,0.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--surface);min-height:100vh;padding:16px;color:var(--on-surface)}
+.container{max-width:900px;margin:0 auto;background:var(--surface-container-lowest);border-radius:var(--radius);box-shadow:var(--shadow-card);padding:24px}
+h1{font-size:24px;font-weight:600;line-height:32px;color:var(--primary);margin-bottom:8px}
+.subtitle{font-size:14px;color:var(--on-surface-variant);margin-bottom:24px}
+h2{font-size:18px;font-weight:600;color:var(--primary);margin:24px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--surface-container-low)}
+h3{font-size:15px;font-weight:600;color:var(--on-surface);margin:16px 0 8px}
+p{font-size:14px;line-height:22px;color:var(--on-surface);margin-bottom:12px}
+ul,ol{font-size:14px;line-height:22px;color:var(--on-surface);margin:0 0 12px 24px}
+li{margin-bottom:6px}
+li strong,p strong{font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 16px}
+.flow-step{background:var(--surface-container-low);border:1px solid var(--outline-variant);border-radius:var(--radius-full);padding:6px 14px;font-size:13px;font-weight:600;color:var(--primary);white-space:nowrap}
+.flow-arrow{color:var(--secondary);font-weight:600}
+.chip{display:inline-block;padding:2px 10px;border-radius:var(--radius-full);font-size:12px;font-weight:600}
+.chip-ok{background:var(--success-container);color:var(--on-success-container)}
+.chip-err{background:var(--error-container);color:var(--on-error-container)}
+.chip-info{background:#fff3cd;color:#7a5d00}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 16px}
+thead th{padding:10px 8px;text-align:left;background:var(--primary);color:#fff;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+thead th:first-child{border-top-left-radius:var(--radius)}
+thead th:last-child{border-top-right-radius:var(--radius)}
+tbody td{padding:10px 8px;border-bottom:1px solid var(--outline-variant);color:var(--on-surface);vertical-align:top}
+tbody tr:hover{background:var(--surface-container-low)}
+.table-wrap{overflow-x:auto;border:1px solid var(--outline-variant);border-radius:var(--radius)}
+.note{border-left:4px solid var(--primary-container);background:var(--surface-container-low);border-radius:0 var(--radius) var(--radius) 0;padding:12px 16px;margin:12px 0;font-size:14px;line-height:22px}
+.note.warn{border-left-color:var(--error);background:var(--error-container);color:var(--on-error-container)}
+.note.tip{border-left-color:#004a16;background:var(--success-container);color:var(--on-success-container)}
+code{background:var(--surface-container-low);border:1px solid var(--outline-variant);border-radius:4px;padding:1px 6px;font-size:13px;color:var(--primary)}
+.toc{background:var(--surface-container-low);border:1px solid var(--outline-variant);border-radius:var(--radius);padding:16px 24px;margin-bottom:24px}
+.toc ol{margin-bottom:0}
+.toc a{color:var(--primary-container);text-decoration:none;font-weight:600;font-size:14px}
+.toc a:hover{text-decoration:underline}
+.footer-actions{margin-top:32px;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 24px;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;transition:filter .15s}
+.btn:hover{filter:brightness(.9)}
+.btn-primary{background:var(--primary-container);color:var(--on-primary)}
+.btn-secondary{background:#dde0e3;color:#141d23}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Ayuda: Cajeros y Caja</h1>
+<p class="subtitle">Guia del modulo de gestion de cajeros, apertura y cierre de caja, movimientos de turno y reportes por cajero y por turno.</p>
+
+<div class="toc">
+<strong>Contenido</strong>
+<ol>
+<li><a href="#flujo">Flujo general del dia</a></li>
+<li><a href="#cajeros">Gestion de cajeros</a></li>
+<li><a href="#apertura">Apertura de caja</a></li>
+<li><a href="#movimientos">Movimientos del turno</a></li>
+<li><a href="#cierre">Cierre con arqueo</a></li>
+<li><a href="#reportes">Reportes de caja</a></li>
+<li><a href="#errores">Errores frecuentes</a></li>
+<li><a href="#preguntas">Preguntas frecuentes</a></li>
+</ol>
+</div>
+
+<h2 id="flujo">1. Flujo general del dia</h2>
+<p>El modulo exige un orden: primero existir el cajero, luego abrir caja con su PIN, y recien ahi se pueden facturar, registrar movimientos y cerrar con arqueo.</p>
+<div class="flow">
+<span class="flow-step">Alta de cajero</span><span class="flow-arrow">&rarr;</span>
+<span class="flow-step">Apertura con PIN</span><span class="flow-arrow">&rarr;</span>
+<span class="flow-step">Ventas del turno</span><span class="flow-arrow">&rarr;</span>
+<span class="flow-step">Movimientos</span><span class="flow-arrow">&rarr;</span>
+<span class="flow-step">Arqueo y cierre</span><span class="flow-arrow">&rarr;</span>
+<span class="flow-step">Reportes</span>
+</div>
+<div class="note">Mientras no se abra caja, el sistema <strong>rechaza las facturas</strong>. Cada factura queda registrada con el cajero y el turno en curso, y esa atribucion no se puede cambiar despues.</div>
+
+<h2 id="cajeros">2. Gestion de cajeros</h2>
+<p>Pantalla: <code>cajeros.html</code> (menu &rarr; Cajeros). Permite crear, editar y dar de baja logicamente a los cajeros.</p>
+
+<h3>Crear un cajero</h3>
+<ol>
+<li>Hacer clic en <strong>+ Nuevo Cajero</strong>.</li>
+<li>Ingresar el <strong>nombre</strong> (obligatorio, no puede quedar vacio).</li>
+<li>Ingresar el <strong>PIN</strong>: entre 4 y 6 digitos numericos. Es el codigo con el que el cajero se identifica para abrir caja.</li>
+<li>Hacer clic en <strong>Guardar</strong>.</li>
+</ol>
+
+<h3>Editar un cajero</h3>
+<ul>
+<li>Hacer clic en <strong>Editar</strong> de la fila.</li>
+<li>Se puede cambiar el nombre y/o el PIN. Si se deja el PIN vacio, <strong>se conserva el PIN actual</strong>.</li>
+<li>El PIN guardado nunca se muestra en pantalla ni en la lista; solo se guarda cifrado.</li>
+</ul>
+
+<h3>Dar de baja o reactivar</h3>
+<ul>
+<li><strong>Dar de baja</strong>: el cajero pasa a estado inactivo. Desaparece de la seleccion de apertura de caja, pero <strong>conserva su historial</strong> de ventas y turnos.</li>
+<li><strong>Reactivar</strong>: vuelve a estar disponible para abrir caja.</li>
+<li>Las bajas usan baja logica: el registro no se elimina.</li>
+</ul>
+
+<h3>Buscar</h3>
+<p>El campo de busqueda de la pantalla filtra la lista por nombre mientras se escribe.</p>
+
+<h2 id="apertura">3. Apertura de caja</h2>
+<p>Pantalla: <code>caja.html</code> (menu &rarr; Caja (Abrir/Cerrar)). Registra el inicio del turno.</p>
+
+<h3>Pasos para abrir</h3>
+<ol>
+<li>Seleccionar el <strong>cajero activo</strong> en el desplegable.</li>
+<li>Ingresar su <strong>PIN</strong> de 4 a 6 digitos.</li>
+<li>Ingresar el <strong>fondo inicial</strong> en guaranies: debe ser un numero <strong>mayor o igual a cero</strong>, sin decimales (ej.: <code>Gs. 50.000</code>).</li>
+<li>Hacer clic en <strong>Abrir Caja</strong>.</li>
+</ol>
+
+<h3>Reglas importantes</h3>
+<ul>
+<li><strong>Un solo turno abierto por vez</strong>: si ya hay una caja abierta, el sistema informa quien es el cajero responsable y no permite abrir otra.</li>
+<li><strong>Un cajero no puede tener dos turnos abiertos a la vez.</strong></li>
+<li>Un cajero inactivo no aparece en la seleccion y no puede identificarse.</li>
+<li>Si el PIN es incorrecto, se rechaza la identificacion y no se abre caja.</li>
+<li>Una vez abierta, la pantalla muestra el estado del turno: cajero, fondo inicial y fecha/hora de apertura.</li>
+<li>Si hay turno abierto pero <strong>la sesion no es suya</strong> (otra pestana, otro navegador o sesion perdida), aparece la tarjeta <strong>"Sesion Abierta en la Caja"</strong>: ingrese el <strong>PIN del cajero dueño del turno</strong> para reanudar la sesion y acceder a los movimientos y al cierre.</li>
+</ul>
+
+<div class="note tip">Tip: anote o confirme el fondo inicial con el cajero antes de abrir; el arqueo del cierre se calcula a partir de ese monto.</div>
+
+<h2 id="movimientos">4. Movimientos del turno</h2>
+<p>Con la caja abierta, la misma pantalla <code>caja.html</code> muestra la seccion <strong>Movimientos del Turno</strong> para registrar dinero que entra o sale del cajon (no son facturas).</p>
+
+<table>
+<thead>
+<tr><th>Campo</th><th>Descripcion</th></tr>
+</thead>
+<tbody>
+<tr><td>Tipo</td><td><strong>Retiro / Egreso</strong> (ej.: retiro al banco, gasto) o <strong>Ingreso manual</strong> (ej.: deposito, reintegro).</td></tr>
+<tr><td>Monto (Gs.)</td><td>Numero <strong>mayor a cero</strong>, sin decimales.</td></tr>
+<tr><td>Concepto</td><td>Texto obligatorio que describe el motivo (ej.: Retiro, Deposito, Gasto).</td></tr>
+</tbody>
+</table>
+
+<h3>Efecto en el arqueo</h3>
+<ul>
+<li>Los <strong>egresos</strong> (retiros, gastos) <strong>descuentan</strong> del efectivo esperado al cierre.</li>
+<li>Los <strong>ingresos manuales suman</strong> al efectivo esperado.</li>
+<li>Cada movimiento queda en el historial del turno con hora, tipo, concepto y monto.</li>
+<li>Los movimientos solo se pueden registrar con la sesion <strong>abierta</strong>.</li>
+</ul>
+
+<h2 id="cierre">5. Cierre con arqueo</h2>
+<p>El cierre exige un <strong>arqueo fisico</strong>: contar el efectivo real del cajon y compararlo con el que el sistema calcula que deberia haber.</p>
+
+<h3>Formula del efectivo esperado</h3>
+<div class="note"><strong>Esperado</strong> = Fondo inicial + Ingresos manuales del turno + Ventas en efectivo del turno &minus; Egresos del turno</div>
+
+<h3>Pasos para cerrar</h3>
+<ol>
+<li>Contar el efectivo fisico en caja.</li>
+<li>Ingresar ese monto en <strong>Efectivo Contado (Gs.)</strong>. Es obligatorio: sin el conteo no se puede cerrar.</li>
+<li>Hacer clic en <strong>Cerrar Caja</strong>.</li>
+<li>La pantalla muestra el resultado del arqueo: esperado, contado y diferencia.</li>
+</ol>
+
+<h3>Resultado del arqueo</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Estado</th><th>Condicion</th><th>Significado</th></tr>
+</thead>
+<tbody>
+<tr><td><span class="chip chip-ok">Arqueo Cuadrado</span></td><td>Contado = Esperado</td><td>Diferencia cero: el cajon coincide.</td></tr>
+<tr><td><span class="chip chip-err">Faltante</span></td><td>Contado &lt; Esperado</td><td>Sobra plata por cobrar o hubo un error: diferencia negativa.</td></tr>
+<tr><td><span class="chip chip-info">Sobrante</span></td><td>Contado &gt; Esperado</td><td>Hay mas efectivo del esperado: diferencia positiva.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note warn">Al cerrar, el turno finaliza: ya no se pueden registrar ventas ni movimientos en esa sesion. Para volver a facturar hay que abrir un turno nuevo.</div>
+
+<h2 id="reportes">6. Reportes de caja</h2>
+<p>Pantalla: <code>reportes_caja.html</code> (menu &rarr; Reportes Caja). Dos vistas, ambas con rango de fechas (por defecto, el dia actual).</p>
+
+<h3>Pestana: Por cajero</h3>
+<ul>
+<li>Una fila por cajero con total facturado, cantidad de facturas, cobrado en efectivo y otras formas de pago.</li>
+<li>Ordenado por total facturado de mayor a menor.</li>
+<li>Las facturas antiguas (anteriores al modulo) aparecen en la fila <strong>Sin cajero</strong>.</li>
+<li>Un cajero dado de baja <strong>sigue apareciendo</strong> con su historial si tiene ventas en el rango.</li>
+</ul>
+
+<h3>Pestana: Por turno</h3>
+<ul>
+<li>Una fila por turno con: cajero, apertura, cierre, fondo inicial, ventas, egresos, esperado, contado y diferencia del arqueo.</li>
+<li>Los turnos aun <strong>abiertos</strong> se muestran con estado abierto y sin montos de arqueo (esperado/contado/diferencia).</li>
+<li>Los turnos sin ventas se listan con ventas en cero.</li>
+</ul>
+
+<h2 id="errores">7. Errores frecuentes</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Mensaje</th><th>Causa y solucion</th></tr>
+</thead>
+<tbody>
+<tr><td>El nombre es obligatorio</td><td>El alta/edicion de cajero quedo sin nombre. Completar el campo.</td></tr>
+<tr><td>El PIN debe tener entre 4 y 6 digitos</td><td>PIN vacio o con largo invalido. Usar solo digitos.</td></tr>
+<tr><td>PIN incorrecto</td><td>No coincide con el PIN del cajero. Verificar o reasignar el PIN desde Gestion de Cajeros.</td></tr>
+<tr><td>Cajero no activo / inactivo</td><td>El cajero fue dado de baja. Reactivarlo desde cajeros.html si debe operar.</td></tr>
+<tr><td>Ya hay una sesion abierta</td><td>Otro cajero (o el mismo) tiene caja abierta. Cerrar ese turno antes de abrir uno nuevo.</td></tr>
+<tr><td>La sesion abierta pertenece a otro cajero</td><td>El turno abierto es de otro cajero. La pantalla pide el PIN de ese cajero para reanudar la sesion, o esperar a que el responsable cierre la caja.</td></tr>
+<tr><td>Fondo inicial invalido</td><td>Negativo o no numerico. Usar un numero mayor o igual a cero.</td></tr>
+<tr><td>Debe abrirse caja primero / venta rechazada</td><td>No hay turno abierto. Ir a Caja y abrir turno con PIN.</td></tr>
+<tr><td>El monto debe ser un numero mayor a cero</td><td>Movimiento o arqueo con monto cero, negativo o vacio.</td></tr>
+<tr><td>El concepto es obligatorio</td><td>El movimiento no tiene descripcion. Escribir el motivo.</td></tr>
+<tr><td>Debe registrar el conteo del arqueo</td><td>Se intento cerrar sin ingresar el efectivo contado.</td></tr>
+<tr><td>Error de conexion</td><td>Fallo de red o servidor. Reintentar; persistiendo, revisar Apache/MySQL.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="preguntas">8. Preguntas frecuentes</h2>
+
+<h3>Se puede facturar sin abrir caja?</h3>
+<p>No. El sistema rechaza la factura y pide abrir caja primero, para que toda venta quede atribuida a un cajero y a un turno.</p>
+
+<h3>Y las facturas de antes del modulo?</h3>
+<p>Se conservan y se consultan normalmente; en los reportes aparecen como <strong>sin cajero</strong> y <strong>sin turno</strong>, sin bloquear nada.</p>
+
+<h3>Que pasa si me olvide el PIN de un cajero?</h3>
+<p>Desde <code>cajeros.html</code>, editar el cajero y asignar un PIN nuevo. El PIN se guarda cifrado y nunca se muestra.</p>
+
+<h3>Se puede cerrar caja sin contar el efectivo?</h3>
+<p>No. El arqueo (efectivo contado) es obligatorio para cerrar; el sistema lo exige antes de finalizar el turno.</p>
+
+<h3>Un cajero inactivo pierde su historial?</h3>
+<p>No. La baja es logica: se oculta de la seleccion de apertura pero ventas, turnos y reportes lo conservan con su nombre.</p>
+
+<h3>Donde veo cuanto facturo cada cajero o como quedo cada turno?</h3>
+<p>En <code>reportes_caja.html</code>, con pestañas por cajero y por turno y rango de fechas configurable.</p>
+
+<div class="footer-actions">
+<a class="btn btn-primary" href="cajeros.html">Ir a Cajeros</a>
+<a class="btn btn-primary" href="caja.html">Ir a Caja</a>
+<a class="btn btn-secondary" href="reportes_caja.html">Ir a Reportes Caja</a>
+<a class="btn btn-secondary" href="menu.html">Volver al Menu</a>
+</div>
+
+</div>
+</body>
+</html>

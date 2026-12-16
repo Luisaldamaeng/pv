@@ -1,0 +1,36 @@
+{
+    "ruc_cliente":  "1234567-8",
+    "ruc":  "RUC: 1234567-8",
+    "dir2":  "Ruta 5 km 6.5 - Ciudad",
+    "empresa":  "SUPERMERCADO",
+    "timbrado":  "12345678",
+    "telefono":  "Tel: (021) 123-456",
+    "fecha":  "18/09/2026",
+    "direccion":  "Mayorista y Minorista",
+    "items":  [
+                  {
+                      "nombre":  "Leche entera 1L",
+                      "cantidad":  2,
+                      "precio":  8500,
+                      "total":  17000
+                  },
+                  {
+                      "nombre":  "Pan lactal 500g",
+                      "cantidad":  1,
+                      "precio":  12000,
+                      "total":  12000
+                  },
+                  {
+                      "nombre":  "Arroz 1kg",
+                      "cantidad":  3,
+                      "precio":  7000,
+                      "total":  21000
+                  }
+              ],
+    "total_texto":  "CINCUENTA MIL GUARANIES",
+    "total_fmt":  "50.000",
+    "hora":  "14:30:00",
+    "cliente":  "Juan Perez",
+    "boleta":  "0001-00001234",
+    "total":  50000
+}

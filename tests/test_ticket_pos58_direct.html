@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+<title>Ticket POS-58 - Impresion Directa</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#f5f5f5;padding:10px;display:flex;flex-direction:column;align-items:center}
+.controls{margin-bottom:10px;text-align:center}
+.controls button{padding:8px 16px;font-size:12px;cursor:pointer;margin:0 5px}
+.ticket-box{background:#fff;border:1px solid #ccc;padding:0;width:72mm}
+pre{font-family:'Courier New',monospace;font-size:10pt;line-height:1.2;margin:0;padding:5mm;white-space:pre;word-wrap:normal;overflow-wrap:normal}
+@media print{
+@page{size:72mm auto;margin:0}
+body{background:#fff;padding:0}
+.controls{display:none}
+.ticket-box{border:none;width:100%}
+pre{font-size:10pt;padding:3mm}
+}
+</style>
+</head>
+<body>
+<div class="controls">
+<button onclick="window.print()">IMPRIMIR</button>
+<button onclick="window.close()">CERRAR</button>
+</div>
+<div class="ticket-box">
+<pre id="ticket">
+      SUPERMERCADO
+  Mayorista y Minorista
+ Ruta 5 km 6.5 - Ciudad
+    Tel: (021) 123-456
+     RUC: 1234567-8
+
+********************************
+Ticket Nro: 0001-00001234
+Fecha: 18/09/2026  Hora: 14:30
+Cajero: Maria Lopez
+********************************
+
+CANT ARTICULO     PRECIO   TOTAL
+--------------------------------
+Leche entera 1L
+2                  8.500  17.000
+Pan lactal 500g
+1                 12.000  12.000
+Mantequilla 200g
+1                  9.500   9.500
+Arroz 1kg
+3                  7.000  21.000
+Fideos 500g
+2                  6.500  13.000
+Atun lata 170g
+4                 11.000  44.000
+--------------------------------
+         TOTAL: Gs. 116.500
+
+Son: CIENTO DIECISEIS MIL
+QUINIENTOS GUARANIES
+
+********************************
+
+    Gracias por su compra!
+  Su satisfaccion es nuestra
+           prioridad
+
+--------------------------------
+</pre>
+</div>
+</body>
+</html>
